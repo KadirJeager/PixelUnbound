@@ -1,6 +1,6 @@
 # Pixel Unbound
 
-**[English](README.md) | [Türkçe](README.tr.md)**
+**[English](README.md) | [Türkçe](README.tr.md)** · **[Installation & Usage Guide (EN)](GUIDE.md) | [Kurulum ve Kullanım Kılavuzu (TR)](GUIDE.tr.md)**
 
 Resmî [Public Compute Services (PCS)](https://github.com/KieronQuinn/PublicComputeServices) ile **yan yana** çalışarak Pixel yapay zekâ, Arama Asistanı (Call Assist) ve Pixel Ses Kaydedici özelliklerini telefonun dilinde ve her ülkede açan bağımsız Xposed/LSPosed modülü.
 
@@ -59,6 +59,8 @@ Resmî [Public Compute Services (PCS)](https://github.com/KieronQuinn/PublicComp
 ---
 
 ## Kurulum
+
+> Adım adım kurulum, her özelliğin ayrıntılı kullanımı, yerel ses paketi oluşturma ve sorun giderme için **[Kurulum ve Kullanım Kılavuzu](GUIDE.tr.md)** ([English Guide](GUIDE.md)) sayfasına bakın.
 
 1. Resmî **Public Compute Services (PCS)** uygulamasını kurun ve manifest deposunu yapılandırın.
 2. **[Releases](../../releases)** sayfasından en güncel `PixelUnbound` APK dosyasını indirip kurun.

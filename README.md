@@ -1,6 +1,6 @@
 # Pixel Unbound
 
-**[English](README.md) | [Türkçe](README.tr.md)**
+**[English](README.md) | [Türkçe](README.tr.md)** · **[Installation & Usage Guide (EN)](GUIDE.md) | [Kurulum ve Kullanım Kılavuzu (TR)](GUIDE.tr.md)**
 
 An independent Xposed/LSPosed module that works **alongside** official [Public Compute Services (PCS)](https://github.com/KieronQuinn/PublicComputeServices) to unlock Pixel AI, Call Assist, and Pixel Recorder features in your phone's language and in every country.
 
@@ -59,6 +59,8 @@ An independent Xposed/LSPosed module that works **alongside** official [Public C
 ---
 
 ## Installation
+
+> For the complete step-by-step setup, feature-by-feature walkthrough, voice pack building, and troubleshooting, see the **[Installation & Usage Guide](GUIDE.md)** ([Türkçe Kılavuz](GUIDE.tr.md)).
 
 1. Install and configure official **Public Compute Services (PCS)**.
 2. Download the latest `PixelUnbound` APK from **[Releases](../../releases)** and install it.
