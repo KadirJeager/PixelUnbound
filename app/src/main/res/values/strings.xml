@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel Unbound</string>
+    <string name="xposed_description">Unlocks Pixel AI, Call Assist and Recorder features in the phone language and every country alongside official PCS.</string>
+
+    <string name="action_refresh">Refresh status</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_select">Select</string>
+    <string name="status_active">Active</string>
+    <string name="status_inactive">Inactive</string>
+    <string name="status_granted">Granted</string>
+    <string name="status_missing">Missing</string>
+    <string name="status_installed">Installed</string>
+    <string name="status_not_installed">Not installed</string>
+    <string name="status_enabled">On</string>
+    <string name="status_disabled">Off</string>
+
+    <string name="status_module_title">Module Status</string>
+    <string name="status_module_xposed_label">Xposed Engine</string>
+    <string name="status_module_root_label">Root Access</string>
+    <string name="status_module_xposed_inactive_title">Xposed module is not active</string>
+    <string name="status_module_xposed_inactive_body">Enable Pixel Unbound in Vector or LSPosed and verify that all 9 targets below are included in the module scope, then reboot or force stop the target apps:</string>
+    <string name="status_module_root_missing_body">Root access is not granted. Voice packs, system-wide AI toggles and one-tap app restarts require root access.</string>
+
+    <string name="status_pcs_title">Official PCS Status</string>
+    <string name="status_pcs_version">v%1$s</string>
+    <string name="status_pcs_not_installed_body">Official Public Compute Services is not installed. Pixel Unbound works as an upper layer alongside PCS and relies on it for manifests and proxy hooks.</string>
+    <string name="status_pcs_manifest_repo_label">Manifest Repository</string>
+    <string name="status_pcs_manifest_repo_missing">Not configured</string>
+    <string name="status_pcs_manifest_repo_missing_body">Manifest repository is not set in official PCS yet. Open PCS and configure a manifest repository first.</string>
+    <string name="status_pcs_proxies_label">Background Proxies</string>
+    <string name="status_pcs_proxy_phone">Phone</string>
+    <string name="status_pcs_proxy_tts">Speech Services</string>
+    <string name="status_pcs_proxy_agent">Screenshots</string>
+    <string name="status_pcs_proxy_phone_missing_body">The PCS Phone proxy is off. Make sure Google Phone is selected in the official PCS Xposed scope and restarted.</string>
+    <string name="status_pcs_enabled_features_label">Enabled Phone Features in PCS</string>
+    <string name="status_pcs_enabled_features_none">None enabled or root unavailable</string>
+    <string name="status_pcs_synced_manifests_label">Synced Phone Manifests</string>
+    <string name="status_pcs_synced_manifests_count">%1$d / %2$d synced</string>
+    <string name="status_pcs_synced_manifests_none">No synced manifests detected yet</string>
+    <string name="status_pcs_open_button">Open Official PCS</string>
+
+    <string name="pcs_feature_sharpie">Scam Detection</string>
+    <string name="pcs_feature_dobby">Call Screen</string>
+    <string name="pcs_feature_atlas">Hold for Me</string>
+    <string name="pcs_feature_beesly">Take a Message</string>
+    <string name="pcs_feature_xatu">Direct My Call</string>
+    <string name="pcs_feature_fermat">Call Notes</string>
+    <string name="pcs_feature_call_recording">Call Recording</string>
+    <string name="pcs_feature_expresso">Call Reason</string>
+    <string name="pcs_feature_nautilus">Voice Translate</string>
+    <string name="pcs_feature_sonic">Audio Emoji</string>
+    <string name="pcs_mirror_feature_title">Official PCS: %1$s</string>
+    <string name="pcs_mirror_feature_summary">Two-way mirrored with official PCS; toggle from either app.</string>
+    <string name="pcs_mirror_unavailable_summary">Requires official PCS installed and root access granted.</string>
+
+    <string name="pcs_manifest_dobby_url">Call Screen URL</string>
+    <string name="pcs_manifest_dobby_files">Call Screen Audio</string>
+    <string name="pcs_manifest_atlas_models">Hold for Me</string>
+    <string name="pcs_manifest_xatu_models">Direct My Call</string>
+    <string name="pcs_manifest_beesly">Take a Message</string>
+
+    <string name="category_phone_title">Phone &amp; Call Assist</string>
+    <string name="category_phone_not_installed_banner">Google Phone is not installed on this device. Settings are saved, but hooks will only apply once Google Phone is installed.</string>
+    <string name="phone_restart_button">Restart Phone App</string>
+    <string name="phone_restart_pending_banner">Phone settings changed. Restart the Google Phone app so the new rules take effect.</string>
+
+    <string name="phone_subsection_call_screen">Call Screen</string>
+    <string name="phone_call_screen_mode_title">Call Screen Mode</string>
+    <string name="phone_call_screen_mode_duplex">Classic Duplex</string>
+    <string name="phone_call_screen_mode_dialer_default">Google Phone Default</string>
+    <string name="phone_call_screen_mode_agentic">Agentic with AICore</string>
+    <string name="phone_dobby_phone_language_title">Call Screen in Phone Language</string>
+    <string name="phone_dobby_phone_language_summary">Run Agentic Call Screen using a locally synthesized voice pack in your phone\'s language.</string>
+    <string name="phone_call_screen_pack_title">Call Screen Voice Pack</string>
+
+    <string name="phone_subsection_hold_for_me">Hold for Me</string>
+    <string name="phone_atlas_phone_language_title">Hold for Me in Phone Language</string>
+    <string name="phone_atlas_phone_language_summary">Transcribe hold audio and speak to the other party in your phone\'s language using recorded speech sentences.</string>
+    <string name="phone_hold_for_me_pack_title">Hold for Me Voice</string>
+    <string name="phone_atlas_every_number_title">Offer Hold for Me on Every Number</string>
+    <string name="phone_atlas_every_number_summary">Allow Hold for Me on calls to any number in your SIM country instead of only listed toll-free businesses.</string>
+
+    <string name="phone_subsection_direct_my_call">Direct My Call</string>
+    <string name="phone_xatu_phone_language_title">Direct My Call in Phone Language</string>
+    <string name="phone_xatu_phone_language_summary">Listen to automated phone menus and parse numbered key options in your phone\'s language.</string>
+    <string name="phone_xatu_every_number_title">Offer Direct My Call on Every Number</string>
+    <string name="phone_xatu_every_number_summary">Show automated menu options on any number in your SIM country instead of only listed businesses.</string>
+    <string name="phone_xatu_allow_metered_title">Download Models on Mobile Data</string>
+    <string name="phone_xatu_allow_metered_summary">Allow Direct My Call model packs to download over metered mobile networks.</string>
+
+    <string name="phone_subsection_take_a_message">Take a Message</string>
+    <string name="phone_beesly_phone_language_title">Take a Message in Phone Language</string>
+    <string name="phone_beesly_phone_language_summary">Greet callers and record messages in your phone\'s language with a locally built voice pack.</string>
+    <string name="phone_take_a_message_pack_title">Take a Message Voice Pack</string>
+
+    <string name="phone_subsection_scam_detection">Scam Detection</string>
+    <string name="phone_sharpie_country_mode_title">Country Policy</string>
+    <string name="phone_sharpie_country_mode_allow_all">Allow all countries</string>
+    <string name="phone_sharpie_country_mode_dialer_default">Google Phone Default</string>
+    <string name="phone_sharpie_country_mode_force_country">Allow only selected country</string>
+    <string name="phone_sharpie_country_code_label">Country code</string>
+    <string name="phone_sharpie_country_code_hint">Two-letter ISO code, for example TR or US</string>
+    <string name="phone_sharpie_country_pick_button">Choose Country</string>
+    <string name="phone_sharpie_country_dialog_title">Select Scam Detection Country</string>
+    <string name="phone_sharpie_country_search_hint">Search country or code</string>
+    <string name="phone_sharpie_country_invalid">Enter a valid two-letter country code</string>
+    <string name="phone_sharpie_phone_language_title">Listen in Phone Language</string>
+    <string name="phone_sharpie_phone_language_summary">Run Scam Detection speech recognition in your phone\'s language when on-device speech support is available.</string>
+
+    <string name="phone_subsection_call_notes">Call Notes</string>
+    <string name="phone_fermat_mode_fix_title">Call Notes Mode Fix</string>
+    <string name="phone_fermat_mode_fix_summary">Keep Call Notes with AI summaries enabled on Dialer 242 and newer builds.</string>
+    <string name="phone_aicore_call_notes_language_title">Summarize in Call Language</string>
+    <string name="phone_aicore_call_notes_language_summary">Remove the English-only AICore adapter and instruct the base model to summarize calls in the spoken language.</string>
+    <string name="phone_fermat_phone_language_title">Translate Suggested Tasks</string>
+    <string name="phone_fermat_phone_language_summary">Translate English suggested reminders and calendar tasks into your phone\'s language on the device.</string>
+
+    <string name="phone_subsection_general">General &amp; Extra Gates</string>
+    <string name="phone_call_recording_beep_title">Call Recording Beep Option</string>
+    <string name="phone_call_recording_beep_summary">Unlock the setting to play a short tone instead of the spoken disclaimer in every country.</string>
+    <string name="phone_disclaimer_country_fallback_title">Unsupported Country Disclaimer Fallback</string>
+    <string name="phone_disclaimer_country_fallback_summary">Provide fallback disclaimer locales so Call Notes, Call Recording and Take a Message start in unsupported countries.</string>
+    <string name="phone_strings_phone_language_title">Translate Phone English Strings</string>
+    <string name="phone_strings_phone_language_summary">Localize Call Screen, Direct My Call, Hold for Me and spam screens that Google Phone ships only in English.</string>
+    <string name="phone_extra_feature_gates_title">Extra Feature Gates</string>
+    <string name="phone_extra_feature_gates_summary">Enable the remaining Dialer gates for Live Translate, Call Reason and Calling Card storage.</string>
+
+    <string name="voice_pack_checking">Checking status…</string>
+    <string name="voice_pack_unsupported">No translation is shipped for %1$s yet.</string>
+    <string name="voice_pack_no_root">Root access is required to build or inspect this voice pack.</string>
+    <string name="voice_pack_no_voice">Install a %1$s voice in Android text-to-speech settings, then check again.</string>
+    <string name="voice_pack_no_source">Google Phone has not downloaded the English base files yet. Keep the feature enabled on Wi-Fi and check again.</string>
+    <string name="voice_pack_not_built">Ready to synthesize in %1$s using your device text-to-speech voice.</string>
+    <string name="voice_pack_outdated">Voice pack for %1$s is outdated and should be rebuilt.</string>
+    <string name="voice_pack_building">Building %1$s voice pack: %2$d of %3$d</string>
+    <string name="voice_pack_ready">Ready for %1$s using voice %2$s.</string>
+    <string name="voice_pack_failed">Voice pack build failed: %1$s</string>
+    <string name="voice_pack_action_build">Build Voice Pack</string>
+    <string name="voice_pack_action_record">Record Voice</string>
+    <string name="voice_pack_action_rebuild">Rebuild</string>
+    <string name="voice_pack_action_recheck">Check Again</string>
+    <string name="voice_pack_action_retry">Retry</string>
+
+    <string name="category_recorder_title">Pixel Recorder</string>
+    <string name="category_recorder_not_installed_banner">Pixel Recorder is not installed on this device.</string>
+    <string name="recorder_transcription_title">Live Transcription</string>
+    <string name="recorder_transcription_summary">Unlock on-device speech recognition in your phone\'s language when a compatible speech pack is available.</string>
+    <string name="recorder_summarization_title">AI Summary</string>
+    <string name="recorder_summarization_summary">Enable recording summaries in your phone\'s language by configuring Recorder and AICore together.</string>
+    <string name="recorder_speaker_labels_title">Speaker Labels</string>
+    <string name="recorder_speaker_labels_summary">Enable speaker diarization flags and editing controls for your phone\'s language.</string>
+    <string name="recorder_clear_voice_title">Clear Voice</string>
+    <string name="recorder_clear_voice_summary">Enable hardware-assisted voice enhancement flags on supported Pixel audio hardware.</string>
+
+    <string name="category_system_apps_title">AI &amp; System Apps</string>
+    <string name="system_as_notification_organizer_title">Notification Organizer</string>
+    <string name="system_as_notification_organizer_summary">Unlock Notification Organizer in Android System Intelligence and translate incoming notifications on the device for classification.</string>
+    <string name="system_as_gemini_daily_brief_title">Gemini Daily Brief</string>
+    <string name="system_as_gemini_daily_brief_summary">Enable Gemini Daily Brief in At a Glance via Android System Intelligence.</string>
+    <string name="system_as_live_translate_title">Voice Translate</string>
+    <string name="system_as_live_translate_summary">Add your phone\'s language to Android System Intelligence call interpreter source and target lists.</string>
+    <string name="system_agent_screenshots_title">Pixel Screenshots</string>
+    <string name="system_agent_screenshots_summary">Add your phone\'s language to Pixel Screenshots supported locale and OCR language lists.</string>
+    <string name="system_weather_summary_title">Pixel Weather AI Summary</string>
+    <string name="system_weather_summary_summary">Display Pixel Weather\'s on-device AI forecast summary in your phone\'s language.</string>
+    <string name="system_journal_language_title">Pixel Journal AI</string>
+    <string name="system_journal_language_summary">Enable writing suggestions, reflections and feedback in Pixel Journal for your phone\'s language.</string>
+    <string name="system_safety_car_crash_title">Car Crash Detection</string>
+    <string name="system_safety_car_crash_summary">Add your phone\'s language and mobile network or SIM country to Personal Safety car crash detection.</string>
+
+    <string name="category_translation_debug_title">On-Device Translation &amp; Diagnostics</string>
+    <string name="translation_model_title">ML Kit Translation Model</string>
+    <string name="translation_model_ready">On-device translation model for %1$s is downloaded and ready.</string>
+    <string name="translation_model_downloading">Downloading on-device translation model for %1$s in the background…</string>
+    <string name="translation_model_not_downloaded">On-device translation model for %1$s is not downloaded yet. Required for Suggested Tasks and Notification Organizer.</string>
+    <string name="translation_model_english_not_needed">Your device language is English, so no extra translation model is needed.</string>
+    <string name="translation_model_unsupported">On-device ML Kit translation is not available for the current device language.</string>
+    <string name="translation_model_download_button">Download Model</string>
+    <string name="debug_logging_title">Verbose Xposed Debug Logging</string>
+    <string name="debug_logging_summary">Log detailed hook diagnostics across Google Phone and all other hooked apps.</string>
+    <string name="footer_version">Pixel Unbound %1$s</string>
+
+    <string name="snackbar_phone_restarted">Google Phone restarted</string>
+    <string name="snackbar_root_required">Root access is required for this action</string>
+    <string name="snackbar_translation_queued">Translation model download queued</string>
+    <string name="snackbar_pcs_launch_failed">Unable to open Official PCS</string>
+    <string name="snackbar_action_failed">Action failed: %1$s</string>
+</resources>

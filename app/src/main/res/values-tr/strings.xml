@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel Unbound</string>
+    <string name="xposed_description">Resmî PCS yanında Pixel yapay zekâ, Arama Asistanı ve Ses Kaydedici özelliklerini telefon dilinde ve her ülkede açar.</string>
+
+    <string name="action_refresh">Durumu yenile</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_select">Seç</string>
+    <string name="status_active">Etkin</string>
+    <string name="status_inactive">Etkin değil</string>
+    <string name="status_granted">Verildi</string>
+    <string name="status_missing">Eksik</string>
+    <string name="status_installed">Kurulu</string>
+    <string name="status_not_installed">Kurulu değil</string>
+    <string name="status_enabled">Açık</string>
+    <string name="status_disabled">Kapalı</string>
+
+    <string name="status_module_title">Modül Durumu</string>
+    <string name="status_module_xposed_label">Xposed Altyapısı</string>
+    <string name="status_module_root_label">Root Erişimi</string>
+    <string name="status_module_xposed_inactive_title">Xposed modülü etkin değil</string>
+    <string name="status_module_xposed_inactive_body">Vector veya LSPosed içinde Pixel Unbound modülünü açın, aşağıdaki 9 hedefin tümünü kapsama ekleyin ve cihazı yeniden başlatın ya da hedef uygulamaları durdurun:</string>
+    <string name="status_module_root_missing_body">Root izni verilmemiş. Ses paketleri, sistem genelindeki yapay zekâ anahtarları ve tek dokunuşla uygulama yeniden başlatma için root erişimi gerekir.</string>
+
+    <string name="status_pcs_title">Resmî PCS Durumu</string>
+    <string name="status_pcs_version">v%1$s</string>
+    <string name="status_pcs_not_installed_body">Resmî Public Compute Services kurulu değil. Pixel Unbound arka planda manifest indirme ve proxy için resmî PCS ile birlikte çalışır.</string>
+    <string name="status_pcs_manifest_repo_label">Manifest Deposu</string>
+    <string name="status_pcs_manifest_repo_missing">Yapılandırılmamış</string>
+    <string name="status_pcs_manifest_repo_missing_body">Resmî PCS içinde henüz bir manifest deposu tanımlanmamış. Resmî PCS\'yi açıp depo adresini ekleyin.</string>
+    <string name="status_pcs_proxies_label">Arka Plan Proxy Durumu</string>
+    <string name="status_pcs_proxy_phone">Telefon</string>
+    <string name="status_pcs_proxy_tts">Konuşma</string>
+    <string name="status_pcs_proxy_agent">Ekran Görüntüsü</string>
+    <string name="status_pcs_proxy_phone_missing_body">PCS Telefon proxy\'si kapalı görünüyor. Resmî PCS kapsamına Google Telefon\'u ekleyip uygulamayı yeniden başlatın.</string>
+    <string name="status_pcs_enabled_features_label">PCS\'de Açık Telefon Özellikleri</string>
+    <string name="status_pcs_enabled_features_none">Açık özellik bulunamadı veya root erişimi yok</string>
+    <string name="status_pcs_synced_manifests_label">Senkronlu Telefon Manifestleri</string>
+    <string name="status_pcs_synced_manifests_count">%1$d / %2$d senkronlu</string>
+    <string name="status_pcs_synced_manifests_none">Henüz senkronize edilmiş manifest algılanmadı</string>
+    <string name="status_pcs_open_button">Resmî PCS\'yi Aç</string>
+
+    <string name="pcs_feature_sharpie">Dolandırıcılık Tespiti</string>
+    <string name="pcs_feature_dobby">Call Screen</string>
+    <string name="pcs_feature_atlas">Hold for Me</string>
+    <string name="pcs_feature_beesly">Take a Message</string>
+    <string name="pcs_feature_xatu">Direct My Call</string>
+    <string name="pcs_feature_fermat">Görüşme Notları</string>
+    <string name="pcs_feature_call_recording">Arama Kaydı</string>
+    <string name="pcs_feature_expresso">Arama Nedeni</string>
+    <string name="pcs_feature_nautilus">Canlı Çeviri</string>
+    <string name="pcs_feature_sonic">Sesli İfade</string>
+    <string name="pcs_mirror_feature_title">Resmî PCS: %1$s</string>
+    <string name="pcs_mirror_feature_summary">Resmî PCS ile çift yönlü eşitlenir; buradan açıp kapatabilirsiniz.</string>
+    <string name="pcs_mirror_unavailable_summary">Resmî PCS kurulu olmalı ve root erişimi verilmiş olmalıdır.</string>
+
+    <string name="pcs_manifest_dobby_url">Call Screen URL</string>
+    <string name="pcs_manifest_dobby_files">Call Screen Sesleri</string>
+    <string name="pcs_manifest_atlas_models">Hold for Me</string>
+    <string name="pcs_manifest_xatu_models">Direct My Call</string>
+    <string name="pcs_manifest_beesly">Take a Message</string>
+
+    <string name="category_phone_title">Telefon &amp; Arama Asistanı</string>
+    <string name="category_phone_not_installed_banner">Google Telefon bu cihazda kurulu değil. Ayarlar kaydedilir ancak kancalar yalnızca uygulama kurulduğunda çalışır.</string>
+    <string name="phone_restart_button">Telefon Uygulamasını Yeniden Başlat</string>
+    <string name="phone_restart_pending_banner">Telefon ayarları değiştirildi. Yeni ayarların geçerli olması için Telefon uygulamasını yeniden başlatın.</string>
+
+    <string name="phone_subsection_call_screen">Call Screen</string>
+    <string name="phone_call_screen_mode_title">Call Screen Modu</string>
+    <string name="phone_call_screen_mode_duplex">Klasik Duplex</string>
+    <string name="phone_call_screen_mode_dialer_default">Google Telefon Varsayılanı</string>
+    <string name="phone_call_screen_mode_agentic">AICore Destekli Yapay Zekâlı</string>
+    <string name="phone_dobby_phone_language_title">Telefon Dilinde Call Screen</string>
+    <string name="phone_dobby_phone_language_summary">Cihazdaki konuşma sentezleyiciyle oluşturulan yerel ses paketini kullanarak Call Screen\'i telefon dilinde çalıştırır.</string>
+    <string name="phone_call_screen_pack_title">Call Screen Ses Paketi</string>
+
+    <string name="phone_subsection_hold_for_me">Hold for Me</string>
+    <string name="phone_atlas_phone_language_title">Hold for Me Telefon Dilinde</string>
+    <string name="phone_atlas_phone_language_summary">Bekleme hattını telefon dilinde yazıya döker ve karşı tarafa kaydedilen telefon dili cümleleriyle seslenir.</string>
+    <string name="phone_hold_for_me_pack_title">Hold for Me Sesi</string>
+    <string name="phone_atlas_every_number_title">Hold for Me Her Numarada</string>
+    <string name="phone_atlas_every_number_summary">Yalnızca kayıtlı kurumsal hatlarda değil, SIM ülkenizdeki tüm numaralarda Hold for Me seçeneğini sunar.</string>
+
+    <string name="phone_subsection_direct_my_call">Direct My Call</string>
+    <string name="phone_xatu_phone_language_title">Direct My Call Telefon Dilinde</string>
+    <string name="phone_xatu_phone_language_summary">Sesli yanıt menülerini telefon dilinde dinler ve tuş seçeneklerini ekranda düğme olarak gösterir.</string>
+    <string name="phone_xatu_every_number_title">Direct My Call Her Numarada</string>
+    <string name="phone_xatu_every_number_summary">SIM ülkenizdeki tüm aramalarda sesli menü ayrıştırmasını etkinleştirir.</string>
+    <string name="phone_xatu_allow_metered_title">Mobil Veri ile İndirme</string>
+    <string name="phone_xatu_allow_metered_summary">Direct My Call model dosyalarının tarifeli mobil bağlantılar üzerinden de indirilmesine izin verir.</string>
+
+    <string name="phone_subsection_take_a_message">Take a Message</string>
+    <string name="phone_beesly_phone_language_title">Take a Message Telefon Dilinde</string>
+    <string name="phone_beesly_phone_language_summary">Cevapsız aramalarda arayanları telefon dilinde karşılar ve yerel ses paketiyle mesaj alır.</string>
+    <string name="phone_take_a_message_pack_title">Take a Message Ses Paketi</string>
+
+    <string name="phone_subsection_scam_detection">Dolandırıcılık Tespiti</string>
+    <string name="phone_sharpie_country_mode_title">Ülke Politikası</string>
+    <string name="phone_sharpie_country_mode_allow_all">Tüm ülkelere izin ver</string>
+    <string name="phone_sharpie_country_mode_dialer_default">Google Telefon Varsayılanı</string>
+    <string name="phone_sharpie_country_mode_force_country">Yalnızca seçili ülkeye izin ver</string>
+    <string name="phone_sharpie_country_code_label">Ülke kodu</string>
+    <string name="phone_sharpie_country_code_hint">Örneğin TR veya US gibi iki harfli ISO kodu</string>
+    <string name="phone_sharpie_country_pick_button">Ülke Seç</string>
+    <string name="phone_sharpie_country_dialog_title">Dolandırıcılık Tespiti Ülkesini Seçin</string>
+    <string name="phone_sharpie_country_search_hint">Ülke adı veya kodu ara</string>
+    <string name="phone_sharpie_country_invalid">Geçerli iki harfli bir ülke kodu girin</string>
+    <string name="phone_sharpie_phone_language_title">Telefon Dilinde Dinleme</string>
+    <string name="phone_sharpie_phone_language_summary">Cihazda çevrimdışı konuşma tanıma desteği varsa Dolandırıcılık Tespiti özelliğini telefon dilinde çalıştırır.</string>
+
+    <string name="phone_subsection_call_notes">Görüşme Notları</string>
+    <string name="phone_fermat_mode_fix_title">Görüşme Notları Mod Onarımı</string>
+    <string name="phone_fermat_mode_fix_summary">Dialer 242 ve üzeri sürümlerde yapay zekâ özetli Görüşme Notları modunun açık kalmasını sağlar.</string>
+    <string name="phone_aicore_call_notes_language_title">Görüşme Dilinde Özet</string>
+    <string name="phone_aicore_call_notes_language_summary">AICore içindeki İngilizce odaklı uyarlayıcıyı kaldırarak görüşme özetlerinin konuşulan dilde üretilmesini sağlar.</string>
+    <string name="phone_fermat_phone_language_title">Önerilen Görevleri Çevir</string>
+    <string name="phone_fermat_phone_language_summary">İngilizce üretilen hatırlatma ve takvim görevlerini cihaz içinde telefon diline çevirir.</string>
+
+    <string name="phone_subsection_general">Genel Ayarlar ve Ek Kapılar</string>
+    <string name="phone_call_recording_beep_title">Arama Kaydı Bip Sesi</string>
+    <string name="phone_call_recording_beep_summary">Tüm ülkelerde sesli yasal uyarı yerine kısa bip tonu çalma seçeneğini görünür kılar.</string>
+    <string name="phone_disclaimer_country_fallback_title">Desteklenmeyen Ülke Yasal Uyarısı</string>
+    <string name="phone_disclaimer_country_fallback_summary">Görüşme Notları, Arama Kaydı ve Take a Message özelliklerinin desteklenmeyen ülkelerde de başlaması için yedek uyarı dilleri sunar.</string>
+    <string name="phone_strings_phone_language_title">Telefon İngilizce Metinlerini Çevir</string>
+    <string name="phone_strings_phone_language_summary">Yalnızca İngilizce gelen Call Screen, Direct My Call, Hold for Me ve istenmeyen arama ekranlarını telefon dilinde gösterir.</string>
+    <string name="phone_extra_feature_gates_title">Ek Özellik Kapıları</string>
+    <string name="phone_extra_feature_gates_summary">Canlı Çeviri, Arama Nedeni ve Arama Kartı için resmî PCS dışında kalan ek Dialer kapılarını açar.</string>
+
+    <string name="voice_pack_checking">Durum kontrol ediliyor…</string>
+    <string name="voice_pack_unsupported">%1$s dili için henüz çeviri paketi bulunmuyor.</string>
+    <string name="voice_pack_no_root">Ses paketini oluşturmak veya denetlemek için root erişimi gerekiyor.</string>
+    <string name="voice_pack_no_voice">Android metinden konuşmaya ayarlarından bir %1$s sesi yükleyip tekrar kontrol edin.</string>
+    <string name="voice_pack_no_source">Google Telefon henüz temel İngilizce ses dosyalarını indirmemiş. Özelliği açık tutup Wi-Fi üzerinden indirmesini bekledikten sonra tekrar deneyin.</string>
+    <string name="voice_pack_not_built">Cihazdaki konuşma sesiyle %1$s dilinde oluşturulmaya hazır.</string>
+    <string name="voice_pack_outdated">%1$s ses paketi güncel değil, yeniden oluşturulması gerekiyor.</string>
+    <string name="voice_pack_building">%1$s ses paketi oluşturuluyor: %2$d / %3$d</string>
+    <string name="voice_pack_ready">%1$s dili için hazır. Kullanılan ses: %2$s.</string>
+    <string name="voice_pack_failed">Ses paketi oluşturulamadı: %1$s</string>
+    <string name="voice_pack_action_build">Ses Paketini Oluştur</string>
+    <string name="voice_pack_action_record">Sesi Kaydet</string>
+    <string name="voice_pack_action_rebuild">Yeniden Oluştur</string>
+    <string name="voice_pack_action_recheck">Tekrar Kontrol Et</string>
+    <string name="voice_pack_action_retry">Tekrar Dene</string>
+
+    <string name="category_recorder_title">Pixel Ses Kaydedici</string>
+    <string name="category_recorder_not_installed_banner">Pixel Ses Kaydedici bu cihazda kurulu değil.</string>
+    <string name="recorder_transcription_title">Canlı Döküm</string>
+    <string name="recorder_transcription_summary">Cihazda uyumlu konuşma paketi bulunduğunda Ses Kaydedici canlı dökümünü telefon dilinde açar.</string>
+    <string name="recorder_summarization_title">Yapay Zekâ Özeti</string>
+    <string name="recorder_summarization_summary">Ses Kaydedici ve AICore tarafını birlikte yapılandırarak kayıt özetlerinin telefon dilinde oluşturulmasını sağlar.</string>
+    <string name="recorder_speaker_labels_title">Konuşmacı Etiketleme</string>
+    <string name="recorder_speaker_labels_summary">Telefon dilinde konuşmacı ayrıştırma bayraklarını ve oynatma düzenleme seçeneklerini etkinleştirir.</string>
+    <string name="recorder_clear_voice_title">Temiz Ses</string>
+    <string name="recorder_clear_voice_summary">Desteklenen Pixel ses donanımlarında arka plan gürültü azaltma özelliğini açar.</string>
+
+    <string name="category_system_apps_title">Yapay Zekâ ve Sistem Uygulamaları</string>
+    <string name="system_as_notification_organizer_title">Bildirim Düzenleyici</string>
+    <string name="system_as_notification_organizer_summary">Android System Intelligence içinde Bildirim Düzenleyici\'yi açar ve bildirim metinlerini sınıflandırma öncesi cihaz içinde İngilizceye çevirir.</string>
+    <string name="system_as_gemini_daily_brief_title">Gemini Günlük Özet</string>
+    <string name="system_as_gemini_daily_brief_summary">Bir Bakışta alanında Android System Intelligence üzerinden Gemini Günlük Özet kartını etkinleştirir.</string>
+    <string name="system_as_live_translate_title">Canlı Çeviri</string>
+    <string name="system_as_live_translate_summary">Android System Intelligence çağrı çevirmeni kaynak ve hedef dil listelerine telefon dilini ekler.</string>
+    <string name="system_agent_screenshots_title">Pixel Screenshots</string>
+    <string name="system_agent_screenshots_summary">Pixel Screenshots desteklenen dil ve metin tanıma listelerine telefon dilini ekler.</string>
+    <string name="system_weather_summary_title">Pixel Hava Durumu Yapay Zekâ Özeti</string>
+    <string name="system_weather_summary_summary">Pixel Hava Durumu uygulamasındaki cihaz içi yapay zekâ tahmin özetini telefon dilinde sunar.</string>
+    <string name="system_journal_language_title">Pixel Günlük Yapay Zekâ Özellikleri</string>
+    <string name="system_journal_language_summary">Pixel Günlük yazım önerileri, geri bildirim ve değerlendirme özelliklerini telefon dilinde etkinleştirir.</string>
+    <string name="system_safety_car_crash_title">Trafik Kazası Algılama</string>
+    <string name="system_safety_car_crash_summary">Kişisel Güvenlik trafik kazası algılama listelerine telefon dilini, mobil şebeke ve SIM ülkesini ekler.</string>
+
+    <string name="category_translation_debug_title">Cihaz İçi Çeviri Modeli ve Hata Ayıklama</string>
+    <string name="translation_model_title">ML Kit Çeviri Modeli</string>
+    <string name="translation_model_ready">%1$s için cihaz içi çeviri modeli indirildi ve kullanıma hazır.</string>
+    <string name="translation_model_downloading">%1$s için cihaz içi çeviri modeli arka planda indiriliyor…</string>
+    <string name="translation_model_not_downloaded">%1$s için cihaz içi çeviri modeli henüz indirilmedi. Önerilen Görevler ve Bildirim Düzenleyici için gereklidir.</string>
+    <string name="translation_model_english_not_needed">Cihaz dili İngilizce olduğu için ek çeviri modeli indirilmesi gerekmiyor.</string>
+    <string name="translation_model_unsupported">Geçerli cihaz dili için cihaz içi ML Kit çeviri modeli desteklenmiyor.</string>
+    <string name="translation_model_download_button">Modeli İndir</string>
+    <string name="debug_logging_title">Ayrıntılı Xposed Hata Ayıklama Günlüğü</string>
+    <string name="debug_logging_summary">Google Telefon ve kancalanan tüm diğer uygulamalarda ayrıntılı günlük kaydını açar.</string>
+    <string name="footer_version">Pixel Unbound %1$s</string>
+
+    <string name="snackbar_phone_restarted">Google Telefon yeniden başlatıldı</string>
+    <string name="snackbar_root_required">Bu işlem için root erişimi gerekiyor</string>
+    <string name="snackbar_translation_queued">Çeviri modeli indirme kuyruğuna eklendi</string>
+    <string name="snackbar_pcs_launch_failed">Resmî PCS uygulaması açılamadı</string>
+    <string name="snackbar_action_failed">İşlem başarısız: %1$s</string>
+</resources>

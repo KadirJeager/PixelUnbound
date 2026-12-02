@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_background">#0F4C5C</color>
+    <color name="icon_foreground">#E8F5F7</color>
+    <color name="splash_background">@android:color/system_neutral1_50</color>
+    <color name="splash_foreground">@android:color/system_accent1_700</color>
+</resources>

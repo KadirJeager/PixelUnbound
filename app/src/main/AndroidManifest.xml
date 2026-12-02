@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".PixelUnboundApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:description="@string/xposed_description"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PixelUnbound">
+
+        <activity
+            android:name=".ui.activities.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Allows instant checking of whether Xposed module is enabled, by running in a new process -->
+        <provider
+            android:name=".providers.XposedStateProvider"
+            android:authorities="${applicationId}.xposedstate"
+            android:exported="false"
+            android:process=":xposed" />
+
+        <!-- Direct Boot aware settings snapshot for Dialer; caller verified inside provider -->
+        <provider
+            android:name=".providers.PhoneSettingsProvider"
+            android:authorities="${applicationId}.settings.phone"
+            android:directBootAware="true"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+
+        <!-- On-device ML Kit translation bridge; caller verified inside provider -->
+        <provider
+            android:name=".translation.TranslationProvider"
+            android:authorities="${applicationId}.translation"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="@string/xposed_description" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="90" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+
+    </application>
+
+    <queries>
+        <package android:name="com.kieronquinn.app.pcs" />
+        <package android:name="com.google.android.dialer" />
+        <package android:name="com.google.android.as" />
+        <package android:name="com.google.android.aicore" />
+        <package android:name="com.google.android.apps.pixel.agent" />
+        <package android:name="com.google.android.apps.weather" />
+        <package android:name="com.google.android.apps.pixel.aurelius" />
+        <package android:name="com.google.android.apps.safetyhub" />
+        <package android:name="com.google.android.apps.recorder" />
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+</manifest>
