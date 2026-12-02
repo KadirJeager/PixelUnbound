@@ -86,6 +86,9 @@ object PhoneHooks : XposedHooks {
     @Volatile
     private var phoneCountry: String? = null
 
+    @Volatile
+    private var dialerApplication: Application? = null
+
     override fun hook(loadPackageParam: LoadPackageParam) {
         DebugLogging.beginPhoneProcess()
         XposedHelpers.findAndHookMethod(
@@ -106,6 +109,8 @@ object PhoneHooks : XposedHooks {
     }
 
     private fun LoadPackageParam.onBeforeApplicationOnCreate(application: Application) {
+        dialerApplication = application
+        DirectBootRecovery.scheduleIfLocked(application)
         val settings = PhoneSettingsProvider.getSettings(application) ?: run {
             log("Unable to get phone settings")
             return
@@ -134,9 +139,7 @@ object PhoneHooks : XposedHooks {
         xatuLanguageTag = phoneLocale.toLanguageTag().takeIf {
             settings.xatuPhoneLanguage && MenuParser.forLocale(phoneLocale) != null
         }
-        phoneCountry = application.getSystemService(TelephonyManager::class.java)?.let { telephony ->
-            telephony.simCountryIso.takeIf { !it.isNullOrBlank() } ?: telephony.networkCountryIso
-        }?.takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT)
+        phoneCountry = readPhoneCountry(application)
 
         val preOpenedDexKit: DexKitBridge? = if (hookFlagDataStoreFromCache(application, settings)) {
             null
@@ -176,6 +179,13 @@ object PhoneHooks : XposedHooks {
     ) {
         CallNotesHooks.install(dexKit, classLoader, settings.fermatModeFix)
         if (settings.fermatPhoneLanguage) {
+            SodaLocaleHooks.register(
+                dexKit,
+                classLoader,
+                application,
+                phoneLocale,
+                SodaLocaleHooks.Use("Call Notes") { phoneLocale.toLanguageTag() }
+            )
             CallActionsLanguageHooks.install(dexKit, classLoader, application)
         }
         if (settings.disclaimerCountryFallback) {
@@ -778,9 +788,23 @@ object PhoneHooks : XposedHooks {
         }
     }
 
+    private fun readPhoneCountry(application: Application): String? {
+        return runCatching {
+            application.getSystemService(TelephonyManager::class.java)?.let { telephony ->
+                telephony.simCountryIso.takeIf { !it.isNullOrBlank() } ?: telephony.networkCountryIso
+            }?.takeIf { it.isNotBlank() }?.uppercase(Locale.ROOT)
+        }.getOrNull()
+    }
+
+    private fun resolvePhoneCountry(): String? {
+        phoneCountry?.let { return it }
+        val app = dialerApplication ?: return null
+        return readPhoneCountry(app)?.also { phoneCountry = it }
+    }
+
     private fun withEveryNumber(originalValue: Any?): Any? {
         val original = originalValue ?: return null
-        val country = phoneCountry ?: return null
+        val country = resolvePhoneCountry() ?: return null
         return original.serializeProto()
             ?.let { NumberAllowlist.withEveryNumber(it, country) }
             ?.reflectParseProto(original.javaClass)
