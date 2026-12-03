@@ -14,17 +14,25 @@ data class DialerFlagStoreDescriptors(
     val flagValueHolderClass: String,
     val protoMethodName: String,
     val protoMethodParamTypes: List<String>,
-    val flagDataStoreClasses: List<String>
+    val flagDataStoreClasses: List<String>,
+    val fermatResolverClass: String? = null,
+    val fermatModeMethod: String? = null,
+    val dobbyPickerClass: String? = null,
+    val dobbyPickerHasDynamicLocale: Boolean = false
 )
 
 object DialerFlagStoreCache {
 
-    private const val CACHE_FILE_NAME = "pixelunbound_dialer_flagstore_v1.properties"
+    private const val CACHE_FILE_NAME = "pixelunbound_dialer_flagstore_v2.properties"
     private const val KEY_FINGERPRINT = "fingerprint"
     private const val KEY_HOLDER_CLASS = "holder_class"
     private const val KEY_PROTO_METHOD = "proto_method"
     private const val KEY_PROTO_PARAMS = "proto_params"
     private const val KEY_DATA_STORES = "data_stores"
+    private const val KEY_FERMAT_RESOLVER = "fermat_resolver"
+    private const val KEY_FERMAT_MODE_METHOD = "fermat_mode_method"
+    private const val KEY_DOBBY_PICKER = "dobby_picker"
+    private const val KEY_DOBBY_PICKER_DYNAMIC_LOCALE = "dobby_picker_dynamic_locale"
 
     fun fingerprint(sourceDir: String, moduleVersionCode: Int): String {
         val apk = File(sourceDir)
@@ -52,7 +60,11 @@ object DialerFlagStoreCache {
                 flagValueHolderClass = holderClass,
                 protoMethodName = protoMethod,
                 protoMethodParamTypes = protoParams,
-                flagDataStoreClasses = dataStores
+                flagDataStoreClasses = dataStores,
+                fermatResolverClass = props.getProperty(KEY_FERMAT_RESOLVER)?.takeIf { it.isNotBlank() },
+                fermatModeMethod = props.getProperty(KEY_FERMAT_MODE_METHOD)?.takeIf { it.isNotBlank() },
+                dobbyPickerClass = props.getProperty(KEY_DOBBY_PICKER)?.takeIf { it.isNotBlank() },
+                dobbyPickerHasDynamicLocale = props.getProperty(KEY_DOBBY_PICKER_DYNAMIC_LOCALE)?.toBoolean() ?: false
             )
         }.getOrNull()
     }
@@ -66,6 +78,10 @@ object DialerFlagStoreCache {
                 setProperty(KEY_PROTO_METHOD, descriptors.protoMethodName)
                 setProperty(KEY_PROTO_PARAMS, descriptors.protoMethodParamTypes.joinToString(","))
                 setProperty(KEY_DATA_STORES, descriptors.flagDataStoreClasses.joinToString(","))
+                descriptors.fermatResolverClass?.let { setProperty(KEY_FERMAT_RESOLVER, it) }
+                descriptors.fermatModeMethod?.let { setProperty(KEY_FERMAT_MODE_METHOD, it) }
+                descriptors.dobbyPickerClass?.let { setProperty(KEY_DOBBY_PICKER, it) }
+                setProperty(KEY_DOBBY_PICKER_DYNAMIC_LOCALE, descriptors.dobbyPickerHasDynamicLocale.toString())
             }
             val tmp = File(cacheDir, "$CACHE_FILE_NAME.tmp")
             val target = File(cacheDir, CACHE_FILE_NAME)

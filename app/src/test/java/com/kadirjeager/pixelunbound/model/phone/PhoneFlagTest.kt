@@ -35,4 +35,18 @@ class PhoneFlagTest {
         assertTrue(PhoneHooks.FERMAT_BYPASS_CONFIDENCE_THRESHOLD > 1.0)
     }
 
+    @Test
+    fun resolvesDialer248GacsFlagsInDirectBootPackage() {
+        assertEquals(
+            PhoneFlag.DOBBY_GACS_MANUAL_PROMPT,
+            PhoneFlag.getOrNull(FlagPackage.DIALER_DIRECTBOOT.packageName, "45839370")
+        )
+        assertEquals(
+            PhoneFlag.DOBBY_GACS_FALLBACK_TO_NGCS,
+            PhoneFlag.getOrNull(FlagPackage.DIALER_DIRECTBOOT.packageName, "45882673")
+        )
+        assertFalse(PhoneFlag.DOBBY_GACS_MANUAL_PROMPT.isPcsManaged)
+        assertFalse(PhoneFlag.DOBBY_GACS_FALLBACK_TO_NGCS.isPcsManaged)
+    }
+
 }

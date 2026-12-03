@@ -19,7 +19,11 @@ class DialerFlagStoreCacheTest {
             flagValueHolderClass = "com.example.Holder",
             protoMethodName = "a",
             protoMethodParamTypes = listOf("java.lang.Object"),
-            flagDataStoreClasses = listOf("asmi", "asmj")
+            flagDataStoreClasses = listOf("asmi", "asmj"),
+            fermatResolverClass = "pbr",
+            fermatModeMethod = "d",
+            dobbyPickerClass = "nkf",
+            dobbyPickerHasDynamicLocale = true
         )
 
         DialerFlagStoreCache.write(dir, fp, descriptors)

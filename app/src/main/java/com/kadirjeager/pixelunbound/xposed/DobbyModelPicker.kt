@@ -4,14 +4,19 @@ import org.luckypray.dexkit.DexKitBridge
 import java.lang.reflect.Constructor
 
 /**
- * Resolves Dialer's Call Screen model picker constructor across versions (10/11 parameters) and
- * overrides its agentic and optionally region flag providers.
+ * Resolves Dialer's Call Screen model picker constructor across versions (10/11 parameters,
+ * including Dialer 248+'s trailing `enableDobbyDynamicLocale` flag) and overrides its agentic
+ * and optionally region flag providers.
  */
-internal class DobbyModelPicker private constructor(val constructor: Constructor<*>) {
+internal class DobbyModelPicker private constructor(
+    val constructor: Constructor<*>,
+    val hasDynamicLocale: Boolean
+) {
 
     val localeProvider: Class<*> = constructor.parameterTypes[0]
     val flagType: Class<*> = constructor.parameterTypes[2]
-    private val regionStart = constructor.parameterCount - 7
+    private val trailingFlags = if (hasDynamicLocale) 1 else 0
+    private val regionStart = constructor.parameterCount - 7 - trailingFlags
 
     /** Overrides both agentic/manual providers and the 7 region providers. */
     fun overrideProviders(
@@ -31,15 +36,19 @@ internal class DobbyModelPicker private constructor(val constructor: Constructor
     /** Overrides only the agentic/manual providers, leaving Dialer/PCS's region providers intact. */
     fun overrideAgentic(args: Array<Any?>, agentic: Any) {
         require(args.size == constructor.parameterCount)
-        // 238: agentic + manual-screening flags; 242+ removed the manual-screening flag.
+        // 238: agentic + manual-screening flags (regionStart=4);
+        // 242+: removed manual-screening flag (regionStart=3);
+        // 248+: appended enableDobbyDynamicLocale at the end (regionStart=3, trailingFlags=1).
         for (index in 2 until regionStart) {
             args[index] = agentic
         }
     }
 
     companion object {
+        private const val DYNAMIC_LOCALE_FLAG = "enableDobbyDynamicLocale"
+
         fun find(dexKit: DexKitBridge, classLoader: ClassLoader): DobbyModelPicker {
-            val type = dexKit.findClass {
+            val classData = dexKit.findClass {
                 matcher {
                     usingStrings(
                         "dobby-duplex-files",
@@ -50,11 +59,16 @@ internal class DobbyModelPicker private constructor(val constructor: Constructor
                         "isUserInIn"
                     )
                 }
-            }.singleOrNull()?.getInstance(classLoader) ?: error("Dobby model picker not found")
-            return resolve(type)
+            }.singleOrNull() ?: error("Dobby model picker not found")
+            val hasDynamicLocale = classData.findMethod {
+                matcher {
+                    usingStrings(DYNAMIC_LOCALE_FLAG)
+                }
+            }.any { it.name == "<init>" }
+            return resolve(classData.getInstance(classLoader), hasDynamicLocale)
         }
 
-        fun resolve(type: Class<*>): DobbyModelPicker {
+        fun resolve(type: Class<*>, hasDynamicLocale: Boolean = false): DobbyModelPicker {
             val constructor = type.declaredConstructors.singleOrNull {
                 val types = it.parameterTypes
                 types.size in 10..11 && !types[0].isInterface &&
@@ -63,7 +77,12 @@ internal class DobbyModelPicker private constructor(val constructor: Constructor
                         method.parameterCount == 0 && method.returnType == Any::class.java
                     }
             } ?: error("Unsupported Dobby model picker constructor in ${type.name}")
-            return DobbyModelPicker(constructor)
+            val regionStart = constructor.parameterCount - 7 - if (hasDynamicLocale) 1 else 0
+            check(regionStart in 3..4) {
+                "Unsupported Dobby model picker layout in ${type.name} " +
+                    "(params=${constructor.parameterCount}, dynamicLocale=$hasDynamicLocale)"
+            }
+            return DobbyModelPicker(constructor, hasDynamicLocale)
         }
     }
 

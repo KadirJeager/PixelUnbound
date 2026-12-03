@@ -40,6 +40,8 @@ enum class PhoneFlag(
     DOBBY_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45624401", isPcsManaged = true), // enableModeSupportsAutoAndManualScreeningInUs
     DOBBY_AGENTIC_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45770994"),
     DOBBY_GACS_MANUAL_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45788921"),
+    DOBBY_GACS_MANUAL_PROMPT(FlagPackage.DIALER_DIRECTBOOT, "45839370"), // enableGacsManualScreenPrompt (Dialer 248+)
+    DOBBY_GACS_FALLBACK_TO_NGCS(FlagPackage.DIALER_DIRECTBOOT, "45882673"), // enableGacsFallbackToNgcs (Dialer 248+)
     ATLAS_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45413174", isPcsManaged = true),
     BEESLY_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45629794", isPcsManaged = true),
     BEESLY_ACTIONS_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45684179", isPcsManaged = true),

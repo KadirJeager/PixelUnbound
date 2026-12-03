@@ -49,9 +49,10 @@ internal class VoicePackHooks(private val pack: VoicePack) {
         phoneLocale = context.resources.configuration.locales.takeIf { !it.isEmpty }?.get(0)
             ?: Locale.getDefault()
         val lazyField = findLazyLocale(localeProvider)
+        val localeGetter = findLocaleGetter(dexKit, classLoader, localeProvider, lazyField)
         val methods = findGroupMethods(groupSource)
         hookGroupSource(groupSource, methods)
-        hookLocaleProvider(localeProvider, lazyField)
+        hookLocaleProvider(localeProvider, lazyField, localeGetter)
         hookUnzippedPath(dexKit, classLoader)
         SodaLocaleHooks.register(
             dexKit,
@@ -69,10 +70,20 @@ internal class VoicePackHooks(private val pack: VoicePack) {
         if (resolving.get() == true) return null
         resolving.set(true)
         try {
-            val source = synchronized(sources) { sources.keys.firstOrNull() } ?: return null
-            sourceMethods.firstOrNull { !Modifier.isStatic(it.modifiers) }
-                ?.apply { isAccessible = true }
-                ?.invoke(source)
+            val source = synchronized(sources) { sources.keys.firstOrNull() }
+            if (source != null) {
+                sourceMethods.firstOrNull { !Modifier.isStatic(it.modifiers) }
+                    ?.apply { isAccessible = true }
+                    ?.invoke(source)
+                activePack?.let { return it }
+            }
+            // Fallback when the singleton group source was constructed before async hooks installed.
+            val fallback = downloadedGroups().firstNotNullOfOrNull { group ->
+                VoicePackLayout.findReadyPack(filesDir, pack, phoneLocale, group)
+            }
+            if (fallback != null) {
+                activePack = fallback
+            }
             return activePack
         } catch (error: Exception) {
             log("Unable to resolve the ${pack.title} pack: $error")
@@ -195,7 +206,25 @@ internal class VoicePackHooks(private val pack: VoicePack) {
     }?.apply { isAccessible = true }
         ?: error("${pack.title} locale property not found in ${provider.name}")
 
-    private fun hookLocaleProvider(provider: Class<*>, lazyField: Field) {
+    private fun findLocaleGetter(
+        dexKit: DexKitBridge,
+        classLoader: ClassLoader,
+        provider: Class<*>,
+        lazyField: Field
+    ): Method? = runCatching {
+        dexKit.getClassData(provider.name)?.methods
+            ?.firstOrNull { methodData ->
+                methodData.isMethod &&
+                    methodData.paramCount == 0 &&
+                    methodData.returnTypeName == String::class.java.name &&
+                    methodData.usingFields.any { ref ->
+                        ref.field.declaredClassName == provider.name && ref.field.name == lazyField.name
+                    }
+            }
+            ?.getMethodInstance(classLoader)
+    }.getOrNull()
+
+    private fun hookLocaleProvider(provider: Class<*>, lazyField: Field, localeGetter: Method?) {
         val type = lazyField.type
         XposedBridge.hookAllConstructors(provider, object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
@@ -219,6 +248,15 @@ internal class VoicePackHooks(private val pack: VoicePack) {
                 )
             }
         })
+        // Also hook the locale getter directly (e.g. Dialer 248+ `enableDobbyDynamicLocale` path
+        // or singleton instances created before async hook installation).
+        if (localeGetter != null) {
+            XposedBridge.hookMethod(localeGetter, object : XC_MethodHook() {
+                override fun afterHookedMethod(param: MethodHookParam) {
+                    resolvePack()?.let { param.result = it.locale.toLanguageTag() }
+                }
+            })
+        }
     }
 
     private fun hookUnzippedPath(dexKit: DexKitBridge, classLoader: ClassLoader) {

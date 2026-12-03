@@ -43,6 +43,21 @@ class DobbyModelPickerTest {
     )
 
     @Suppress("UNUSED_PARAMETER")
+    class Dialer248(
+        locale: LocaleProvider,
+        path: Provider,
+        agentic: Provider,
+        us: Provider,
+        uk: Provider,
+        jp: Provider,
+        ca: Provider,
+        ie: Provider,
+        au: Provider,
+        india: Provider,
+        dynamicLocale: Provider
+    )
+
+    @Suppress("UNUSED_PARAMETER")
     class Unsupported(
         locale: LocaleProvider,
         path: String,
@@ -64,6 +79,33 @@ class DobbyModelPickerTest {
     @Test
     fun `removed manual flag must not overwrite the US region flag`() {
         verifyRegions(Dialer242::class.java, regionStart = 3)
+    }
+
+    @Test
+    fun `Dialer 248 trailing enableDobbyDynamicLocale keeps regions starting at index 3`() {
+        val picker = DobbyModelPicker.resolve(Dialer248::class.java, hasDynamicLocale = true)
+        val locale = LocaleProvider()
+        val path = object : Provider { override fun get() = "https://example.test/models" }
+        val enabled = object : Provider { override fun get() = true }
+        val disabled = object : Provider { override fun get() = false }
+        val dynamicLocale = object : Provider { override fun get() = "keep-me" }
+        for (agentic in listOf(enabled, disabled)) {
+            for (region in 0..6) {
+                val args = arrayOfNulls<Any>(picker.constructor.parameterCount)
+                args[0] = locale
+                args[1] = path
+                args[10] = dynamicLocale
+                picker.overrideProviders(args, agentic, region, enabled, disabled)
+                assertSame(locale, args[0])
+                assertSame(path, args[1])
+                assertSame(agentic, args[2])
+                for (offset in 0..6) {
+                    assertEquals(offset == region, (args[3 + offset] as Provider).get())
+                }
+                assertSame(dynamicLocale, args[10])
+                picker.constructor.newInstance(*args)
+            }
+        }
     }
 
     @Test

@@ -153,26 +153,45 @@ object PhoneHooks : XposedHooks {
             !phoneLocale.language.equals("en", ignoreCase = true)
         phoneCountry = readPhoneCountry(application)
 
-        val preOpenedDexKit: DexKitBridge? = if (hookFlagDataStoreFromCache(application, settings)) {
-            null
+        val fingerprint = DialerFlagStoreCache.fingerprint(appInfo.sourceDir, BuildConfig.VERSION_CODE)
+        val cachedDescriptors = hookFlagDataStoreFromCache(application, settings, fingerprint)
+        val preOpenedDexKit: DexKitBridge?
+        val baseDescriptors: DialerFlagStoreDescriptors?
+        if (cachedDescriptors != null) {
+            preOpenedDexKit = null
+            baseDescriptors = cachedDescriptors
         } else {
             val bridge = DexKitSession.open(appInfo.sourceDir)
             try {
-                hookFlagDataStore(bridge, settings, application)
-                bridge
+                baseDescriptors = hookFlagDataStore(bridge, settings, application, fingerprint)
+                preOpenedDexKit = bridge
             } catch (error: Throwable) {
                 runCatching { bridge.close() }
                 throw error
             }
         }
 
-        // Install all secondary Call Assist hooks asynchronously so Google Phone's UI thread
+        // Restore critical Call Notes & Call Screen constructor hooks synchronously from cache
+        // so cold-started incoming calls never race with the background DexKit scan.
+        val callNotesRestored = restoreCallNotesFromCache(cachedDescriptors, settings)
+        val dobbyModelRestored = restoreDobbyModelFromCache(cachedDescriptors, settings)
+
+        // Install remaining Call Assist hooks asynchronously so Google Phone's UI thread
         // is never blocked by multi-DEX scanning during cold start.
         Thread({
             try {
                 val bridge = preOpenedDexKit ?: DexKitSession.open(appInfo.sourceDir)
                 bridge.use { dexKit ->
-                    installSecondaryHooks(dexKit, settings, application, phoneLocale)
+                    installSecondaryHooks(
+                        dexKit = dexKit,
+                        settings = settings,
+                        application = application,
+                        phoneLocale = phoneLocale,
+                        fingerprint = fingerprint,
+                        baseDescriptors = baseDescriptors,
+                        callNotesRestored = callNotesRestored,
+                        dobbyModelRestored = dobbyModelRestored
+                    )
                 }
             } catch (error: Throwable) {
                 log("Async Phone hooks initialization failed: $error")
@@ -183,13 +202,58 @@ object PhoneHooks : XposedHooks {
         }
     }
 
+    private fun LoadPackageParam.restoreCallNotesFromCache(
+        cached: DialerFlagStoreDescriptors?,
+        settings: PhoneSettings
+    ): Boolean {
+        if (!settings.fermatModeFix) return true
+        val className = cached?.fermatResolverClass ?: return false
+        val methodName = cached.fermatModeMethod ?: return false
+        return try {
+            val type = Class.forName(className, false, classLoader)
+            val selector = type.getDeclaredMethod(methodName)
+            CallNotesHooks.installResolved(selector)
+            true
+        } catch (error: Throwable) {
+            log("Call Notes cache restore failed: $error")
+            false
+        }
+    }
+
+    private fun LoadPackageParam.restoreDobbyModelFromCache(
+        cached: DialerFlagStoreDescriptors?,
+        settings: PhoneSettings
+    ): Boolean {
+        if (settings.effectiveCallScreenMode == CallScreenMode.DIALER_DEFAULT && !settings.dobbyPhoneLanguage) {
+            return false
+        }
+        val className = cached?.dobbyPickerClass ?: return false
+        return try {
+            val type = Class.forName(className, false, classLoader)
+            val picker = DobbyModelPicker.resolve(type, cached.dobbyPickerHasDynamicLocale)
+            hookDobbyModel(picker, settings)
+            true
+        } catch (error: Throwable) {
+            log("Dobby model picker cache restore failed: $error")
+            false
+        }
+    }
+
     private fun LoadPackageParam.installSecondaryHooks(
         dexKit: DexKitBridge,
         settings: PhoneSettings,
         application: Application,
-        phoneLocale: Locale
+        phoneLocale: Locale,
+        fingerprint: String,
+        baseDescriptors: DialerFlagStoreDescriptors?,
+        callNotesRestored: Boolean,
+        dobbyModelRestored: Boolean
     ) {
-        CallNotesHooks.install(dexKit, classLoader, settings.fermatModeFix)
+        val fermatSelector = if (!callNotesRestored) {
+            CallNotesHooks.install(dexKit, classLoader, settings.fermatModeFix)
+        } else {
+            null
+        }
         if (settings.fermatPhoneLanguage) {
             SodaLocaleHooks.register(
                 dexKit,
@@ -206,7 +270,22 @@ object PhoneHooks : XposedHooks {
         hookSharpieCountry(dexKit, settings)
         hookSharpieLocale(dexKit, settings, application)
         hookCallScreen(dexKit, settings)
-        hookDobbyModel(dexKit, settings)
+        val dobbyPicker = if (!dobbyModelRestored) {
+            hookDobbyModel(dexKit, settings)
+        } else {
+            null
+        }
+        if (baseDescriptors != null && (fermatSelector != null || dobbyPicker != null)) {
+            val updated = baseDescriptors.copy(
+                fermatResolverClass = fermatSelector?.declaringClass?.name ?: baseDescriptors.fermatResolverClass,
+                fermatModeMethod = fermatSelector?.name ?: baseDescriptors.fermatModeMethod,
+                dobbyPickerClass = dobbyPicker?.constructor?.declaringClass?.name ?: baseDescriptors.dobbyPickerClass,
+                dobbyPickerHasDynamicLocale = dobbyPicker?.hasDynamicLocale ?: baseDescriptors.dobbyPickerHasDynamicLocale
+            )
+            if (updated != baseDescriptors) {
+                DialerFlagStoreCache.write(application.cacheDir, fingerprint, updated)
+            }
+        }
         DobbyMddHooks.install(dexKit, classLoader)
         if (settings.dobbyPhoneLanguage) {
             CallScreenLanguageHooks.install(dexKit, classLoader, application)
@@ -241,34 +320,35 @@ object PhoneHooks : XposedHooks {
 
     private fun LoadPackageParam.hookFlagDataStoreFromCache(
         application: Application,
-        settings: PhoneSettings
-    ): Boolean {
-        val fingerprint = DialerFlagStoreCache.fingerprint(appInfo.sourceDir, BuildConfig.VERSION_CODE)
-        val cached = DialerFlagStoreCache.read(application.cacheDir, fingerprint) ?: return false
+        settings: PhoneSettings,
+        fingerprint: String
+    ): DialerFlagStoreDescriptors? {
+        val cached = DialerFlagStoreCache.read(application.cacheDir, fingerprint) ?: return null
         return try {
             val holderClass = Class.forName(cached.flagValueHolderClass, false, classLoader)
             val protoMethod = holderClass.declaredMethods.firstOrNull { method ->
                 method.name == cached.protoMethodName &&
                     method.parameterTypes.map { it.name } == cached.protoMethodParamTypes
-            } ?: return false
+            } ?: return null
             val dataStores = cached.flagDataStoreClasses.map { Class.forName(it, false, classLoader) }
-            if (dataStores.isEmpty()) return false
+            if (dataStores.isEmpty()) return null
             val holders = FlagValueHolders<PhoneFlag>(holderClass)
             hookFlagValueHolder(holderClass, protoMethod, settings, holders)
             dataStores.forEach { hookFlagCreator(it, holderClass, holders) }
             log("FlagDataStore hooks restored from cache (${dataStores.size} store(s))")
-            true
+            cached
         } catch (error: Throwable) {
             log("FlagDataStore cache miss/fallback: $error")
-            false
+            null
         }
     }
 
     private fun LoadPackageParam.hookFlagDataStore(
         dexKit: DexKitBridge,
         settings: PhoneSettings,
-        application: Application
-    ) {
+        application: Application,
+        fingerprint: String
+    ): DialerFlagStoreDescriptors? {
         val flagValueHolder = dexKit.findClass {
             matcher {
                 usingStrings("null cannot be cast to non-null type T of com.google.apps.tiktok.experiments.FlagValueHolder.getProtoValue")
@@ -276,7 +356,7 @@ object PhoneHooks : XposedHooks {
         }.singleOrNull()
         val flagValueHolderClass = flagValueHolder?.getInstance(classLoader) ?: run {
             log("Unable to find FlagValueHolder")
-            return
+            return null
         }
         val flagValueHolderProtoMethod = flagValueHolder.findMethod {
             matcher {
@@ -284,7 +364,7 @@ object PhoneHooks : XposedHooks {
             }
         }.singleOrNull()?.getMethodInstance(classLoader) ?: run {
             log("Unable to find FlagValueHolder proto method")
-            return
+            return null
         }
         val flagDataStores = dexKit.findMethod {
             matcher {
@@ -299,27 +379,24 @@ object PhoneHooks : XposedHooks {
         }.distinct()
         if (flagDataStores.isEmpty()) {
             log("Unable to find Flag DataStore")
-            return
+            return null
         }
         val holders = try {
             FlagValueHolders<PhoneFlag>(flagValueHolderClass)
         } catch (e: Exception) {
             log("Unable to isolate flag value holders: $e")
-            return
+            return null
         }
         hookFlagValueHolder(flagValueHolderClass, flagValueHolderProtoMethod, settings, holders)
         flagDataStores.forEach { hookFlagCreator(it, flagValueHolderClass, holders) }
-        val fingerprint = DialerFlagStoreCache.fingerprint(appInfo.sourceDir, BuildConfig.VERSION_CODE)
-        DialerFlagStoreCache.write(
-            application.cacheDir,
-            fingerprint,
-            DialerFlagStoreDescriptors(
-                flagValueHolderClass = flagValueHolderClass.name,
-                protoMethodName = flagValueHolderProtoMethod.name,
-                protoMethodParamTypes = flagValueHolderProtoMethod.parameterTypes.map { it.name },
-                flagDataStoreClasses = flagDataStores.map { it.name }
-            )
+        val descriptors = DialerFlagStoreDescriptors(
+            flagValueHolderClass = flagValueHolderClass.name,
+            protoMethodName = flagValueHolderProtoMethod.name,
+            protoMethodParamTypes = flagValueHolderProtoMethod.parameterTypes.map { it.name },
+            flagDataStoreClasses = flagDataStores.map { it.name }
         )
+        DialerFlagStoreCache.write(application.cacheDir, fingerprint, descriptors)
+        return descriptors
     }
 
     private fun hookFlagCreator(
@@ -578,18 +655,27 @@ object PhoneHooks : XposedHooks {
         })
     }
 
-    private fun LoadPackageParam.hookDobbyModel(dexKit: DexKitBridge, settings: PhoneSettings) {
+    private fun LoadPackageParam.hookDobbyModel(
+        dexKit: DexKitBridge,
+        settings: PhoneSettings
+    ): DobbyModelPicker? {
         val mode = settings.effectiveCallScreenMode
         if (mode == CallScreenMode.DIALER_DEFAULT && !settings.dobbyPhoneLanguage) {
             log("Leaving Dialer's Call Screen model choice alone ($mode mode)")
-            return
+            return null
         }
         val picker = try {
             DobbyModelPicker.find(dexKit, classLoader)
         } catch (error: Exception) {
             log("Unable to resolve Dobby model picker: $error")
-            return
+            return null
         }
+        hookDobbyModel(picker, settings)
+        return picker
+    }
+
+    private fun LoadPackageParam.hookDobbyModel(picker: DobbyModelPicker, settings: PhoneSettings) {
+        val mode = settings.effectiveCallScreenMode
         val constructor = picker.constructor
         val flagType = picker.flagType
         val disabled = flagType.constantProvider(false)
@@ -606,7 +692,8 @@ object PhoneHooks : XposedHooks {
         })
         log(
             "Forcing the ${if (mode == CallScreenMode.FORCE_AGENTIC) "agentic" else "non-agentic"} " +
-                "Call Screen model (phoneLang=${settings.dobbyPhoneLanguage}) in " +
+                "Call Screen model (phoneLang=${settings.dobbyPhoneLanguage}, " +
+                "dynamicLocale=${picker.hasDynamicLocale}) in " +
                 "${constructor.declaringClass.name} (${constructor.parameterCount} dependencies)"
         )
     }
@@ -824,7 +911,9 @@ object PhoneHooks : XposedHooks {
 
     private fun PhoneFlag.expectsOverride(settings: PhoneSettings): Boolean = when (this) {
         PhoneFlag.DOBBY_AGENTIC_ENABLED,
-        PhoneFlag.DOBBY_GACS_MANUAL_ENABLED -> settings.effectiveCallScreenMode != CallScreenMode.DIALER_DEFAULT
+        PhoneFlag.DOBBY_GACS_MANUAL_ENABLED,
+        PhoneFlag.DOBBY_GACS_MANUAL_PROMPT -> settings.effectiveCallScreenMode != CallScreenMode.DIALER_DEFAULT
+        PhoneFlag.DOBBY_GACS_FALLBACK_TO_NGCS,
         PhoneFlag.CALL_SCREEN_I18N_TIDEPODS -> settings.effectiveCallScreenMode == CallScreenMode.FORCE_AGENTIC
         PhoneFlag.XATU_SODA_LOCALE,
         PhoneFlag.XATU_CONFIDENCE_MAPPING,
@@ -863,11 +952,13 @@ object PhoneHooks : XposedHooks {
             PhoneFlag.DOBBY_IS_USER_IN_AU,
             PhoneFlag.DOBBY_IS_USER_IN_IN -> if (settings.dobbyPhoneLanguage) false else null
             PhoneFlag.DOBBY_AGENTIC_ENABLED,
-            PhoneFlag.DOBBY_GACS_MANUAL_ENABLED -> when (settings.effectiveCallScreenMode) {
+            PhoneFlag.DOBBY_GACS_MANUAL_ENABLED,
+            PhoneFlag.DOBBY_GACS_MANUAL_PROMPT -> when (settings.effectiveCallScreenMode) {
                 CallScreenMode.FORCE_AGENTIC -> true
                 CallScreenMode.DUPLEX -> false
                 CallScreenMode.DIALER_DEFAULT -> null
             }
+            PhoneFlag.DOBBY_GACS_FALLBACK_TO_NGCS,
             PhoneFlag.CALL_SCREEN_I18N_TIDEPODS ->
                 if (settings.effectiveCallScreenMode == CallScreenMode.FORCE_AGENTIC) true else null
             PhoneFlag.XATU_MODELS -> {
