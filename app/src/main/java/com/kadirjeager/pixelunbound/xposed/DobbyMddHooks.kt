@@ -133,13 +133,13 @@ internal object DobbyMddHooks {
                     }
                 }
         }
-        val foreground = dexKit.findMethod {
-            matcher {
-                usingStrings("downloadFileGroupWithForegroundService: ForegroundDownloadService is not provided!")
-            }
-        }.single().getMethodInstance(classLoader)
-        require(foreground in download)
-        val eager = download.single { it != foreground }
+        val eager = selectEagerDownloadMethod(download) {
+            dexKit.findMethod {
+                matcher {
+                    usingStrings("downloadFileGroupWithForegroundService: ForegroundDownloadService is not provided!")
+                }
+            }.singleOrNull()?.getMethodInstance(classLoader)
+        }
         val active = AtomicBoolean()
         val lastAttempt = AtomicLong()
         return repair@{ instance ->
@@ -170,6 +170,27 @@ internal object DobbyMddHooks {
                 }
             }, "pu-call-screen-model-repair").start()
         }
+    }
+
+    /**
+     * Picks the non-foreground `downloadFileGroup(DownloadFileGroupRequest)` method.
+     *
+     * Older Dialer builds retain both `downloadFileGroup` and `downloadFileGroupWithForegroundService`,
+     * while newer R8-shrunk builds (Dialer 248+) strip the unused foreground overload so only one
+     * interface method remains.
+     */
+    internal fun selectEagerDownloadMethod(
+        candidates: List<Method>,
+        findForeground: () -> Method?
+    ): Method {
+        val foreground = findForeground()
+        if (foreground != null) {
+            require(foreground in candidates) {
+                "Foreground download method $foreground not in candidates $candidates"
+            }
+            return candidates.single { it != foreground }
+        }
+        return candidates.single()
     }
 
 }
