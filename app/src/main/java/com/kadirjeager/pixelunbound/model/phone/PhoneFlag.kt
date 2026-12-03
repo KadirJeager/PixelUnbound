@@ -56,6 +56,8 @@ enum class PhoneFlag(
     CALLER_TAG_EXPERIMENT_ID(FlagPackage.DIALER, "caller_tag_experiment_id", isPcsManaged = true),
     FERMAT_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45661721", isPcsManaged = true),
     FERMAT_GEOFENCE(FlagPackage.DIALER_DIRECTBOOT, "45731943", isPcsManaged = true),
+    FERMAT_SUMMARY_LOW_CONFIDENCE_THRESHOLD(FlagPackage.DIALER_DIRECTBOOT, "45741150"), // summaryLowConfidenceThreshold
+    FERMAT_LOW_CONFIDENCE_UTTERANCES_THRESHOLD(FlagPackage.DIALER_DIRECTBOOT, "45741151"), // lowConfidenceUtterancesThreshold
     EXPRESSO_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45664158", isPcsManaged = true),
     EXPRESSO_UI_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45740418"),
     EXPRESSO_CONTROLLER_ENABLED(FlagPackage.DIALER_DIRECTBOOT, "45776460"),

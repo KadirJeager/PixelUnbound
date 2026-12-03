@@ -48,6 +48,12 @@ object PhoneHooks : XposedHooks {
 
     private const val APPLICATION_CLASS = "com.android.dialer.Dialer_Application"
     private const val XATU_DOWNLOAD_RETRY_DELAY = 60 * 1000L
+    /**
+     * Exceeds the maximum possible low-confidence ratio (1.0) so Dialer's post-call and AICore
+     * summarizers do not discard valid summaries as `low_asr_confidence` when non-English SODA
+     * packs omit calibrated word confidences.
+     */
+    internal const val FERMAT_BYPASS_CONFIDENCE_THRESHOLD = 1.01
 
     private val XATU_MODEL_URL = Regex("""https://[\x21-\x7e]{5,300}?\.zip""")
 
@@ -82,6 +88,9 @@ object PhoneHooks : XposedHooks {
 
     @Volatile
     private var xatuLanguageTag: String? = null
+
+    @Volatile
+    private var fermatBypassLowConfidence: Boolean = false
 
     @Volatile
     private var phoneCountry: String? = null
@@ -139,6 +148,9 @@ object PhoneHooks : XposedHooks {
         xatuLanguageTag = phoneLocale.toLanguageTag().takeIf {
             settings.xatuPhoneLanguage && MenuParser.forLocale(phoneLocale) != null
         }
+        fermatBypassLowConfidence = settings.fermatPhoneLanguage &&
+            phoneLocale.language.isNotEmpty() &&
+            !phoneLocale.language.equals("en", ignoreCase = true)
         phoneCountry = readPhoneCountry(application)
 
         val preOpenedDexKit: DexKitBridge? = if (hookFlagDataStoreFromCache(application, settings)) {
@@ -817,6 +829,8 @@ object PhoneHooks : XposedHooks {
         PhoneFlag.XATU_SODA_LOCALE,
         PhoneFlag.XATU_CONFIDENCE_MAPPING,
         PhoneFlag.XATU_SUPPORTED_SPEECH_VERSIONS -> xatuLanguageTag != null
+        PhoneFlag.FERMAT_SUMMARY_LOW_CONFIDENCE_THRESHOLD,
+        PhoneFlag.FERMAT_LOW_CONFIDENCE_UTTERANCES_THRESHOLD -> fermatBypassLowConfidence
         PhoneFlag.ATLAS_ALLOWLISTED_PREFIXES -> settings.atlasEveryNumber
         PhoneFlag.XATU_ALLOWLISTED_PREFIXES -> settings.xatuEveryNumber
         PhoneFlag.CALL_RECORDING_BEEP_AVAILABLE -> settings.callRecordingBeep
@@ -879,6 +893,13 @@ object PhoneHooks : XposedHooks {
                 if (settings.atlasEveryNumber) withEveryNumber(originalValue) else null
             PhoneFlag.XATU_ALLOWLISTED_PREFIXES ->
                 if (settings.xatuEveryNumber) withEveryNumber(originalValue) else null
+            PhoneFlag.FERMAT_SUMMARY_LOW_CONFIDENCE_THRESHOLD,
+            PhoneFlag.FERMAT_LOW_CONFIDENCE_UTTERANCES_THRESHOLD ->
+                if (fermatBypassLowConfidence && pcsFlagValues[PhoneFlag.FERMAT_ENABLED] != false) {
+                    FERMAT_BYPASS_CONFIDENCE_THRESHOLD
+                } else {
+                    null
+                }
             PhoneFlag.CALL_RECORDING_BEEP_AVAILABLE ->
                 if (settings.callRecordingBeep) true else null
             PhoneFlag.NAUTILUS_BYPASS_DISCLAIMER_AVAILABILITY,

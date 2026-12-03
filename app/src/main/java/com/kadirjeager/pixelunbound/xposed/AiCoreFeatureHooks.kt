@@ -46,33 +46,60 @@ object AiCoreFeatureHooks : XposedHooks {
         }
     }
 
+    private data class ParseTarget(
+        val parseMethod: Method,
+        val messageTypes: Set<Class<*>>,
+        val callersToDeoptimize: Set<Method>
+    )
+
     private fun install(
         loadPackageParam: LoadPackageParam,
         callNotes: Boolean,
         recorderSummary: Boolean
     ) {
         val classLoader = loadPackageParam.classLoader
-        val (parse, messageTypes) = withDexKit(loadPackageParam.appInfo.sourceDir) { dexKit ->
+        val target = withDexKit(loadPackageParam.appInfo.sourceDir) { dexKit ->
             val caller = dexKit.findMethod { matcher { usingStrings(PARSE_FAILED_LOG) } }
                 .single()
             // GeneratedMessageLite.parseFrom(T defaultInstance, ByteString, ExtensionRegistryLite): T
-            val parseMethod = caller.invokes.filter { it.isMethod }
-                .mapNotNull { runCatching { it.getMethodInstance(classLoader) }.getOrNull() }
-                .filter { Modifier.isStatic(it.modifiers) }
-                .single {
-                    it.parameterCount == 3 && it.returnType == it.parameterTypes[0] &&
-                        it.parameterTypes[1] != ByteArray::class.java && !it.parameterTypes[1].isPrimitive
+            val parseData = caller.invokes.filter { it.isMethod }
+                .single { invoke ->
+                    val method = runCatching { invoke.getMethodInstance(classLoader) }.getOrNull()
+                        ?: return@single false
+                    Modifier.isStatic(method.modifiers) &&
+                        method.parameterCount == 3 && method.returnType == method.parameterTypes[0] &&
+                        method.parameterTypes[1] != ByteArray::class.java && !method.parameterTypes[1].isPrimitive
                 }
+            val parseMethod = parseData.getMethodInstance(classLoader)
             // The message types whose default instance the caller reads (FeatureExperiment among them).
-            val types = caller.usingFields
+            val defaultInstanceFields = caller.usingFields
                 .map { it.field }
                 .filter { it.declaredClassName == it.typeName }
+                .filter { field ->
+                    runCatching {
+                        parseMethod.parameterTypes[0].isAssignableFrom(field.getFieldInstance(classLoader).type)
+                    }.getOrDefault(false)
+                }
+                .distinctBy { it.descriptor }
+            val types = defaultInstanceFields
                 .mapNotNull { runCatching { it.getFieldInstance(classLoader).type }.getOrNull() }
-                .filter { parseMethod.parameterTypes[0].isAssignableFrom(it) }
                 .toSet()
             check(types.isNotEmpty()) { "No message type read by ${caller.name}" }
-            parseMethod to types
+            // `parseFrom(T, ByteString, ExtensionRegistryLite)` is tiny (~16 code units) and gets
+            // AOT-inlined by ART speed-profile into every hot FeatureExperiment parser; deoptimize
+            // all callers that read these default instances and invoke `parseMethod`.
+            val callersToDeoptimize = LinkedHashSet<Method>()
+            runCatching { caller.getMethodInstance(classLoader) }.getOrNull()?.let(callersToDeoptimize::add)
+            defaultInstanceFields.forEach { field ->
+                field.readers
+                    .filter { reader -> reader.isMethod && reader.invokes.any { it.descriptor == parseData.descriptor } }
+                    .mapNotNull { runCatching { it.getMethodInstance(classLoader) }.getOrNull() }
+                    .forEach(callersToDeoptimize::add)
+            }
+            ParseTarget(parseMethod, types, callersToDeoptimize)
         }
+        val parse = target.parseMethod
+        val messageTypes = target.messageTypes
         val byteString = parse.parameterTypes[1]
         val toBytes = toByteArray(byteString)
         val fromBytes = copyFrom(byteString)
@@ -124,9 +151,11 @@ object AiCoreFeatureHooks : XposedHooks {
                 }
             }
         })
+        target.callersToDeoptimize.forEach(::deoptimize)
         log(
             "AICore feature hook installed on ${parse.declaringClass.name}.${parse.name} " +
-                "(callNotes=$callNotes, recorderSummary=$recorderSummary)"
+                "(callNotes=$callNotes, recorderSummary=$recorderSummary, " +
+                "deoptimized=${target.callersToDeoptimize.size})"
         )
     }
 
