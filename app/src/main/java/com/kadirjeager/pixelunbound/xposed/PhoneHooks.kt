@@ -171,10 +171,11 @@ object PhoneHooks : XposedHooks {
             }
         }
 
-        // Restore critical Call Notes & Call Screen constructor hooks synchronously from cache
-        // so cold-started incoming calls never race with the background DexKit scan.
+        // Restore critical Call Notes, Call Screen & Audio Emoji hooks synchronously from cache
+        // so cold-started calls never race with the background DexKit scan.
         val callNotesRestored = restoreCallNotesFromCache(cachedDescriptors, settings)
         val dobbyModelRestored = restoreDobbyModelFromCache(cachedDescriptors, settings)
+        val sonicRestored = restoreSonicFromCache(cachedDescriptors, settings)
 
         // Install remaining Call Assist hooks asynchronously so Google Phone's UI thread
         // is never blocked by multi-DEX scanning during cold start.
@@ -190,7 +191,8 @@ object PhoneHooks : XposedHooks {
                         fingerprint = fingerprint,
                         baseDescriptors = baseDescriptors,
                         callNotesRestored = callNotesRestored,
-                        dobbyModelRestored = dobbyModelRestored
+                        dobbyModelRestored = dobbyModelRestored,
+                        sonicRestored = sonicRestored
                     )
                 }
             } catch (error: Throwable) {
@@ -239,6 +241,31 @@ object PhoneHooks : XposedHooks {
         }
     }
 
+    private fun LoadPackageParam.restoreSonicFromCache(
+        cached: DialerFlagStoreDescriptors?,
+        settings: PhoneSettings
+    ): Boolean {
+        if (!SonicPreconditionsHooks.isNeeded(settings)) return true
+        val callableClass = cached?.sonicCallableClass ?: return false
+        val callMethod = cached.sonicCallMethod ?: return false
+        if (settings.xatuEveryNumber && cached.sonicXatuField == null) return false
+        if (settings.atlasEveryNumber && cached.sonicAtlasField == null) return false
+        return try {
+            val target = SonicPreconditionsHooks.resolveFromNames(
+                classLoader = classLoader,
+                callableClassName = callableClass,
+                callMethodName = callMethod,
+                xatuFieldName = cached.sonicXatuField,
+                atlasFieldName = cached.sonicAtlasField
+            )
+            SonicPreconditionsHooks.installResolved(target, settings)
+            true
+        } catch (error: Throwable) {
+            log("Sonic preconditions cache restore failed: $error")
+            false
+        }
+    }
+
     private fun LoadPackageParam.installSecondaryHooks(
         dexKit: DexKitBridge,
         settings: PhoneSettings,
@@ -247,7 +274,8 @@ object PhoneHooks : XposedHooks {
         fingerprint: String,
         baseDescriptors: DialerFlagStoreDescriptors?,
         callNotesRestored: Boolean,
-        dobbyModelRestored: Boolean
+        dobbyModelRestored: Boolean,
+        sonicRestored: Boolean
     ) {
         val fermatSelector = if (!callNotesRestored) {
             CallNotesHooks.install(dexKit, classLoader, settings.fermatModeFix)
@@ -275,12 +303,21 @@ object PhoneHooks : XposedHooks {
         } else {
             null
         }
-        if (baseDescriptors != null && (fermatSelector != null || dobbyPicker != null)) {
+        val sonicTarget = if (!sonicRestored) {
+            SonicPreconditionsHooks.install(dexKit, classLoader, settings)
+        } else {
+            null
+        }
+        if (baseDescriptors != null && (fermatSelector != null || dobbyPicker != null || sonicTarget != null)) {
             val updated = baseDescriptors.copy(
                 fermatResolverClass = fermatSelector?.declaringClass?.name ?: baseDescriptors.fermatResolverClass,
                 fermatModeMethod = fermatSelector?.name ?: baseDescriptors.fermatModeMethod,
                 dobbyPickerClass = dobbyPicker?.constructor?.declaringClass?.name ?: baseDescriptors.dobbyPickerClass,
-                dobbyPickerHasDynamicLocale = dobbyPicker?.hasDynamicLocale ?: baseDescriptors.dobbyPickerHasDynamicLocale
+                dobbyPickerHasDynamicLocale = dobbyPicker?.hasDynamicLocale ?: baseDescriptors.dobbyPickerHasDynamicLocale,
+                sonicCallableClass = sonicTarget?.callMethod?.declaringClass?.name ?: baseDescriptors.sonicCallableClass,
+                sonicCallMethod = sonicTarget?.callMethod?.name ?: baseDescriptors.sonicCallMethod,
+                sonicXatuField = sonicTarget?.xatuField?.name ?: baseDescriptors.sonicXatuField,
+                sonicAtlasField = sonicTarget?.atlasField?.name ?: baseDescriptors.sonicAtlasField
             )
             if (updated != baseDescriptors) {
                 DialerFlagStoreCache.write(application.cacheDir, fingerprint, updated)

@@ -18,7 +18,11 @@ data class DialerFlagStoreDescriptors(
     val fermatResolverClass: String? = null,
     val fermatModeMethod: String? = null,
     val dobbyPickerClass: String? = null,
-    val dobbyPickerHasDynamicLocale: Boolean = false
+    val dobbyPickerHasDynamicLocale: Boolean = false,
+    val sonicCallableClass: String? = null,
+    val sonicCallMethod: String? = null,
+    val sonicXatuField: String? = null,
+    val sonicAtlasField: String? = null
 )
 
 object DialerFlagStoreCache {
@@ -33,6 +37,10 @@ object DialerFlagStoreCache {
     private const val KEY_FERMAT_MODE_METHOD = "fermat_mode_method"
     private const val KEY_DOBBY_PICKER = "dobby_picker"
     private const val KEY_DOBBY_PICKER_DYNAMIC_LOCALE = "dobby_picker_dynamic_locale"
+    private const val KEY_SONIC_CALLABLE = "sonic_callable"
+    private const val KEY_SONIC_CALL_METHOD = "sonic_call_method"
+    private const val KEY_SONIC_XATU_FIELD = "sonic_xatu_field"
+    private const val KEY_SONIC_ATLAS_FIELD = "sonic_atlas_field"
 
     fun fingerprint(sourceDir: String, moduleVersionCode: Int): String {
         val apk = File(sourceDir)
@@ -64,7 +72,11 @@ object DialerFlagStoreCache {
                 fermatResolverClass = props.getProperty(KEY_FERMAT_RESOLVER)?.takeIf { it.isNotBlank() },
                 fermatModeMethod = props.getProperty(KEY_FERMAT_MODE_METHOD)?.takeIf { it.isNotBlank() },
                 dobbyPickerClass = props.getProperty(KEY_DOBBY_PICKER)?.takeIf { it.isNotBlank() },
-                dobbyPickerHasDynamicLocale = props.getProperty(KEY_DOBBY_PICKER_DYNAMIC_LOCALE)?.toBoolean() ?: false
+                dobbyPickerHasDynamicLocale = props.getProperty(KEY_DOBBY_PICKER_DYNAMIC_LOCALE)?.toBoolean() ?: false,
+                sonicCallableClass = props.getProperty(KEY_SONIC_CALLABLE)?.takeIf { it.isNotBlank() },
+                sonicCallMethod = props.getProperty(KEY_SONIC_CALL_METHOD)?.takeIf { it.isNotBlank() },
+                sonicXatuField = props.getProperty(KEY_SONIC_XATU_FIELD)?.takeIf { it.isNotBlank() },
+                sonicAtlasField = props.getProperty(KEY_SONIC_ATLAS_FIELD)?.takeIf { it.isNotBlank() }
             )
         }.getOrNull()
     }
@@ -82,6 +94,10 @@ object DialerFlagStoreCache {
                 descriptors.fermatModeMethod?.let { setProperty(KEY_FERMAT_MODE_METHOD, it) }
                 descriptors.dobbyPickerClass?.let { setProperty(KEY_DOBBY_PICKER, it) }
                 setProperty(KEY_DOBBY_PICKER_DYNAMIC_LOCALE, descriptors.dobbyPickerHasDynamicLocale.toString())
+                descriptors.sonicCallableClass?.let { setProperty(KEY_SONIC_CALLABLE, it) }
+                descriptors.sonicCallMethod?.let { setProperty(KEY_SONIC_CALL_METHOD, it) }
+                descriptors.sonicXatuField?.let { setProperty(KEY_SONIC_XATU_FIELD, it) }
+                descriptors.sonicAtlasField?.let { setProperty(KEY_SONIC_ATLAS_FIELD, it) }
             }
             val tmp = File(cacheDir, "$CACHE_FILE_NAME.tmp")
             val target = File(cacheDir, CACHE_FILE_NAME)

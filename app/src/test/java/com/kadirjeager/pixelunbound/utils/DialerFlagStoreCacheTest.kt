@@ -23,7 +23,11 @@ class DialerFlagStoreCacheTest {
             fermatResolverClass = "pbr",
             fermatModeMethod = "d",
             dobbyPickerClass = "nkf",
-            dobbyPickerHasDynamicLocale = true
+            dobbyPickerHasDynamicLocale = true,
+            sonicCallableClass = "wpv",
+            sonicCallMethod = "call",
+            sonicXatuField = "i",
+            sonicAtlasField = "j"
         )
 
         DialerFlagStoreCache.write(dir, fp, descriptors)
