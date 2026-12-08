@@ -91,9 +91,9 @@ internal object SonicPreconditionsHooks {
     }
 
     fun installResolved(target: ResolvedTarget, settings: PhoneSettings) {
-        val bypassXatu = settings.xatuEveryNumber && target.xatuField != null
-        val bypassAtlas = settings.atlasEveryNumber && target.atlasField != null
-        if (!bypassXatu && !bypassAtlas) return
+        val xatuField = target.xatuField.takeIf { settings.xatuEveryNumber }
+        val atlasField = target.atlasField.takeIf { settings.atlasEveryNumber }
+        if (xatuField == null && atlasField == null) return
 
         val loggedXatu = AtomicBoolean()
         val loggedAtlas = AtomicBoolean()
@@ -101,9 +101,9 @@ internal object SonicPreconditionsHooks {
         XposedBridge.hookMethod(target.callMethod, object : XC_MethodHook() {
             override fun beforeHookedMethod(param: MethodHookParam) {
                 val instance = param.thisObject ?: return
-                if (bypassXatu) {
+                if (xatuField != null) {
                     val overridden = runCatching {
-                        overrideEligibilityFutureToFalse(instance, target.xatuField!!)
+                        overrideEligibilityFutureToFalse(instance, xatuField)
                     }.onFailure {
                         XposedBridge.log("$TAG: Failed to bypass Sonic Xatu precondition: $it")
                     }.getOrDefault(false)
@@ -111,9 +111,9 @@ internal object SonicPreconditionsHooks {
                         XposedBridge.log("$TAG: Bypassed Sonic Xatu eligibility block for outgoing call")
                     }
                 }
-                if (bypassAtlas) {
+                if (atlasField != null) {
                     val overridden = runCatching {
-                        overrideEligibilityFutureToFalse(instance, target.atlasField!!)
+                        overrideEligibilityFutureToFalse(instance, atlasField)
                     }.onFailure {
                         XposedBridge.log("$TAG: Failed to bypass Sonic Atlas precondition: $it")
                     }.getOrDefault(false)
@@ -127,8 +127,7 @@ internal object SonicPreconditionsHooks {
         XposedBridge.log(
             "$TAG: Sonic outgoing precondition override installed: " +
                 "${target.callMethod.declaringClass.name}.${target.callMethod.name} " +
-                "(xatu=${if (bypassXatu) target.xatuField?.name else "off"}, " +
-                "atlas=${if (bypassAtlas) target.atlasField?.name else "off"})"
+                "(xatu=${xatuField?.name ?: "off"}, atlas=${atlasField?.name ?: "off"})"
         )
     }
 

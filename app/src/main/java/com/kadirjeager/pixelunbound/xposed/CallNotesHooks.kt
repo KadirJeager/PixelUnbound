@@ -27,9 +27,10 @@ internal object CallNotesHooks {
     }
 
     fun installResolved(selector: Method) {
+        val overrideValue = FermatFeatureResolver.resolveOverrideValue(selector)
         XposedBridge.hookMethod(selector, object : XC_MethodHook() {
             override fun beforeHookedMethod(param: MethodHookParam) {
-                param.result = FermatFeatureResolver.CALL_NOTES_WITH_SUMMARIES
+                param.result = overrideValue
             }
         })
         // `selector` is a `private final` method; under ART speed-profile (bg-dexopt), callers in
@@ -38,9 +39,10 @@ internal object CallNotesHooks {
             it != selector && !Modifier.isStatic(it.modifiers) && !it.isBridge && !it.isSynthetic
         }
         val deoptimized = callers.count { invokeDeoptimizeMethod(XposedBridge::class.java, it) }
+        val modeLabel = (overrideValue as? Enum<*>)?.name ?: overrideValue.toString()
         XposedBridge.log(
             "$TAG: Call Notes mode override installed: ${selector.declaringClass.name}.${selector.name} " +
-                "(deoptimized=$deoptimized/${callers.size}); " +
+                "(mode=$modeLabel, deoptimized=$deoptimized/${callers.size}); " +
                 "native SDK, Direct Boot, consent and model checks retained"
         )
     }

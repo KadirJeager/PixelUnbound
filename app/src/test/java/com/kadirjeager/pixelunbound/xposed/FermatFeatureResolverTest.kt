@@ -59,11 +59,61 @@ class FermatFeatureResolverTest {
         }
     }
 
+    enum class Dialer249Features {
+        FERMAT_SUPPORTED_FEATURES_UNKNOWN,
+        FERMAT_SUPPORTED_FEATURES_NONE,
+        FERMAT_SUPPORTED_FEATURES_AUDIO_TRANSCRIPT_SUMMARY,
+        FERMAT_SUPPORTED_FEATURES_AUDIO_TRANSCRIPT,
+        FERMAT_SUPPORTED_FEATURES_CALL_RECORDING
+    }
+
+    enum class UnrelatedEnum {
+        A,
+        B
+    }
+
+    class Dialer249Resolver {
+        private fun supportedFeatures(): Dialer249Features = Dialer249Features.FERMAT_SUPPORTED_FEATURES_NONE
+        private fun otherEnum(): UnrelatedEnum = UnrelatedEnum.A
+    }
+
     @Test
     fun `method owned by another resolver is rejected`() {
         val methods = listOf(method("mode"))
         assertThrows(IllegalStateException::class.java) {
             FermatFeatureResolver.selectModeMethod(String::class.java, listOf(methods, methods, methods))
+        }
+    }
+
+    @Test
+    fun `legacy int selector resolves to int override 4`() {
+        val mode = method("mode")
+        assertEquals(FermatFeatureResolver.CALL_NOTES_WITH_SUMMARIES, FermatFeatureResolver.resolveOverrideValue(mode))
+    }
+
+    @Test
+    fun `Dialer 249 enum selector resolves to AUDIO_TRANSCRIPT_SUMMARY`() {
+        val selector = Dialer249Resolver::class.java.declaredMethods.single { it.name == "supportedFeatures" }
+        val unrelated = Dialer249Resolver::class.java.declaredMethods.single { it.name == "otherEnum" }
+        val selected = FermatFeatureResolver.selectModeMethod(
+            Dialer249Resolver::class.java,
+            listOf(listOf(selector, unrelated), listOf(selector), listOf(unrelated, selector))
+        )
+        assertEquals(selector, selected)
+        assertEquals(
+            Dialer249Features.FERMAT_SUPPORTED_FEATURES_AUDIO_TRANSCRIPT_SUMMARY,
+            FermatFeatureResolver.resolveOverrideValue(selected)
+        )
+    }
+
+    @Test
+    fun `unrelated enum methods are rejected`() {
+        val unrelated = Dialer249Resolver::class.java.declaredMethods.single { it.name == "otherEnum" }
+        assertThrows(IllegalStateException::class.java) {
+            FermatFeatureResolver.selectModeMethod(
+                Dialer249Resolver::class.java,
+                listOf(listOf(unrelated), listOf(unrelated), listOf(unrelated))
+            )
         }
     }
 

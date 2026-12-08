@@ -5,14 +5,18 @@ import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
 /**
- * Locates the shared private `int()` mode selector inside `FermatFeatureResolver`, preserving
+ * Locates the shared private mode selector inside `FermatFeatureResolver`, preserving
  * Dialer's native SDK, Direct Boot, consent, and model checks.
+ *
+ * Supports both Dialer 238–248's `int()` selector (`4` = notes with summaries) and Dialer 249+'s
+ * protobuf enum selector (`FERMAT_SUPPORTED_FEATURES_AUDIO_TRANSCRIPT_SUMMARY`).
  */
 internal object FermatFeatureResolver {
 
-    // Internal selector enum in Dialer 238/242+: 4 = notes with summaries, 5 = notes only,
+    // Internal selector int in Dialer 238–248: 4 = notes with summaries, 5 = notes only,
     // 6 = recording, 3 = unavailable.
     const val CALL_NOTES_WITH_SUMMARIES = 4
+    const val ENUM_CALL_NOTES_WITH_SUMMARIES = "FERMAT_SUPPORTED_FEATURES_AUDIO_TRANSCRIPT_SUMMARY"
 
     fun find(dexKit: DexKitBridge, classLoader: ClassLoader): Method {
         val resolver = dexKit.findClass {
@@ -44,8 +48,25 @@ internal object FermatFeatureResolver {
                 Modifier.isPrivate(it.modifiers) &&
                 !Modifier.isStatic(it.modifiers) &&
                 it.parameterCount == 0 &&
-                it.returnType == Int::class.javaPrimitiveType
+                resolveOverrideValueOrNull(it) != null
         } ?: error("Unsupported Fermat mode selector in ${type.name}")
+    }
+
+    internal fun resolveOverrideValue(selector: Method): Any =
+        resolveOverrideValueOrNull(selector)
+            ?: error("Unsupported Fermat mode selector return type: ${selector.returnType.name}")
+
+    private fun resolveOverrideValueOrNull(selector: Method): Any? {
+        val returnType = selector.returnType
+        if (returnType == Int::class.javaPrimitiveType) {
+            return CALL_NOTES_WITH_SUMMARIES
+        }
+        if (returnType.isEnum) {
+            return returnType.enumConstants
+                ?.filterIsInstance<Enum<*>>()
+                ?.firstOrNull { it.name == ENUM_CALL_NOTES_WITH_SUMMARIES }
+        }
+        return null
     }
 
 }
