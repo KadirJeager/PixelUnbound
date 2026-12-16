@@ -9,6 +9,7 @@
         <item>com.google.android.apps.weather</item>
         <item>com.google.android.apps.pixel.aurelius</item>
         <item>com.google.android.apps.safetyhub</item>
+        <item>com.google.android.apps.pixel.health</item>
         <item>com.google.android.tts</item>
     </string-array>
 </resources>

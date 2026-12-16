@@ -71,6 +71,7 @@
         <package android:name="com.google.android.apps.weather" />
         <package android:name="com.google.android.apps.pixel.aurelius" />
         <package android:name="com.google.android.apps.safetyhub" />
+        <package android:name="com.google.android.apps.pixel.health" />
         <package android:name="com.google.android.apps.recorder" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

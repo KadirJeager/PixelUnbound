@@ -55,11 +55,11 @@ Pixel Unbound is a **companion module**, not a replacement for PCS. Official PCS
 
 ### Step 3: Enable Pixel Unbound in LSPosed / Vector
 
-Open **LSPosed** or **Vector**, enable **Pixel Unbound**, and confirm that **all 9 targets below** are checked in the module scope:
+Open **LSPosed** or **Vector**, enable **Pixel Unbound**, and confirm that **all 10 targets below** are checked in the module scope:
 
 | Target Package | Purpose |
 |---|---|
-| `android` (System Framework) | Built-in association bridge for Notification Organizer (no separate Magisk module needed) |
+| `android` (System Framework) | Built-in association bridge for Notification Organizer and persistent 6 GHz Wi-Fi / Hotspot country code override |
 | `com.google.android.dialer` | Call Screen, Hold for Me, Direct My Call, Take a Message, Scam Detection, Call Notes, UI localization |
 | `com.google.android.as` | Notification Organizer, Gemini Daily Brief, Voice Translate locale lists |
 | `com.google.android.aicore` | Call Notes & Pixel Recorder AI summary language adaptation |
@@ -67,6 +67,7 @@ Open **LSPosed** or **Vector**, enable **Pixel Unbound**, and confirm that **all
 | `com.google.android.apps.weather` | Pixel Weather on-device AI forecast summary |
 | `com.google.android.apps.pixel.aurelius` | Pixel Journal AI writing tools |
 | `com.google.android.apps.safetyhub` | Personal Safety Car Crash Detection language & country |
+| `com.google.android.apps.pixel.health` | Pixel Thermometer Body Temperature Sensor (BTS) country unlock |
 | `com.google.android.tts` | SODA language pack hooks for Pixel Recorder |
 
 > **IMPORTANT — Do NOT add Pixel Recorder to LSPosed/Vector scope!**
@@ -204,6 +205,8 @@ After toggling Pixel Recorder options, force-stop and reopen **Pixel Recorder** 
 - **Pixel Weather AI Summary:** Displays on-device AI forecast summaries in your phone's language.
 - **Pixel Journal AI:** Enables writing suggestions, reflections, and feedback in your phone's language.
 - **Car Crash Detection:** Adds your phone's language and SIM/network country to Personal Safety's car crash detection allowlists.
+- **Pixel Thermometer Body Temperature:** Unlocks Body Temperature Sensor (BTS) measurement in Pixel Thermometer (`com.google.android.apps.pixel.health`) in every country. Immediately updates `thermometer.xml` and enables `BTSActivity` via root, while `ThermometerHooks` keeps it active across app updates and SIM changes.
+- **6 GHz Wi-Fi & Hotspot:** Overrides the Wi-Fi regulatory country code (default **`DE`**, customizable with the built-in country picker) to unlock 6 GHz Wi-Fi and 6 GHz Hotspot channels in countries where the firmware disables 6 GHz (such as `TR`). Applies immediately via `cmd wifi force-country-code`, and persists across reboots and SIM updates through `WifiSixGhzHooks` inside `android` (`system_server`).
 
 After changing a toggle here, force-stop and reopen the corresponding Google app (or reboot for **Notification Organizer**).
 
@@ -234,7 +237,7 @@ After changing a toggle here, force-stop and reopen the corresponding Google app
 
 | Symptom | Likely Cause | Solution |
 |---|---|---|
-| **Xposed Engine shows `Inactive`** | Module disabled or scope incomplete | Enable Pixel Unbound in LSPosed/Vector, verify all **9 targets** are selected, and reboot. |
+| **Xposed Engine shows `Inactive`** | Module disabled or scope incomplete | Enable Pixel Unbound in LSPosed/Vector, verify all **10 targets** are selected, and reboot. |
 | **Root Access shows `Missing`** | Superuser denied or not prompted | Open Magisk / KernelSU, grant superuser permission to Pixel Unbound, then tap **Refresh status**. |
 | **Pixel Recorder crashes on launch** | `com.google.android.apps.recorder` was added to LSPosed/Vector scope | **Remove `com.google.android.apps.recorder`** from LSPosed/Vector scope immediately and reopen Recorder. |
 | **`Manifest Repository: Not configured`** or **`0 / 5 synced`** | Official PCS not configured yet | Tap **Open Official PCS**, configure a manifest repository, enable PCS scopes, sync manifests, and return to Pixel Unbound. |

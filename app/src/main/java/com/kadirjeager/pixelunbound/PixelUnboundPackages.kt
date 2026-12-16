@@ -9,6 +9,7 @@ object PixelUnboundPackages {
     const val PACKAGE_NAME_WEATHER = "com.google.android.apps.weather"
     const val PACKAGE_NAME_JOURNAL = "com.google.android.apps.pixel.aurelius"
     const val PACKAGE_NAME_SAFETY = "com.google.android.apps.safetyhub"
+    const val PACKAGE_NAME_HEALTH = "com.google.android.apps.pixel.health"
     const val PACKAGE_NAME_RECORDER = "com.google.android.apps.recorder"
     const val PACKAGE_NAME_TTS = "com.google.android.tts"
 }

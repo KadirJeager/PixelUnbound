@@ -19,7 +19,7 @@
     <string name="status_module_xposed_label">Xposed Altyapısı</string>
     <string name="status_module_root_label">Root Erişimi</string>
     <string name="status_module_xposed_inactive_title">Xposed modülü etkin değil</string>
-    <string name="status_module_xposed_inactive_body">Vector veya LSPosed içinde Pixel Unbound modülünü açın, aşağıdaki 9 hedefin tümünü kapsama ekleyin ve cihazı yeniden başlatın ya da hedef uygulamaları durdurun:</string>
+    <string name="status_module_xposed_inactive_body">Vector veya LSPosed içinde Pixel Unbound modülünü açın, aşağıdaki 10 hedefin tümünü kapsama ekleyin ve cihazı yeniden başlatın ya da hedef uygulamaları durdurun:</string>
     <string name="status_module_root_missing_body">Root izni verilmemiş. Ses paketleri, sistem genelindeki yapay zekâ anahtarları ve tek dokunuşla uygulama yeniden başlatma için root erişimi gerekir.</string>
 
     <string name="status_pcs_title">Resmî PCS Durumu</string>
@@ -168,6 +168,11 @@
     <string name="system_journal_language_summary">Pixel Günlük yazım önerileri, geri bildirim ve değerlendirme özelliklerini telefon dilinde etkinleştirir.</string>
     <string name="system_safety_car_crash_title">Trafik Kazası Algılama</string>
     <string name="system_safety_car_crash_summary">Kişisel Güvenlik trafik kazası algılama listelerine telefon dilini, mobil şebeke ve SIM ülkesini ekler.</string>
+    <string name="system_health_body_temperature_title">Pixel Termometre Vücut Sıcaklığı</string>
+    <string name="system_health_body_temperature_summary">Pixel Termometre uygulamasında vücut sıcaklığı ölçümünü tüm ülkelerde açar.</string>
+    <string name="system_wifi_six_ghz_title">6 GHz Wi-Fi ve Hotspot</string>
+    <string name="system_wifi_six_ghz_summary">Desteklenmeyen ülkelerde 6 GHz Wi-Fi ve 6 GHz Hotspot kanallarını açmak için Wi-Fi sürücü ülke kodunu (varsayılan DE) geçersiz kılar.</string>
+    <string name="system_wifi_country_dialog_title">6 GHz Wi-Fi Ülkesini Seçin</string>
 
     <string name="category_translation_debug_title">Cihaz İçi Çeviri Modeli ve Hata Ayıklama</string>
     <string name="translation_model_title">ML Kit Çeviri Modeli</string>

@@ -19,7 +19,7 @@
     <string name="status_module_xposed_label">Xposed Engine</string>
     <string name="status_module_root_label">Root Access</string>
     <string name="status_module_xposed_inactive_title">Xposed module is not active</string>
-    <string name="status_module_xposed_inactive_body">Enable Pixel Unbound in Vector or LSPosed and verify that all 9 targets below are included in the module scope, then reboot or force stop the target apps:</string>
+    <string name="status_module_xposed_inactive_body">Enable Pixel Unbound in Vector or LSPosed and verify that all 10 targets below are included in the module scope, then reboot or force stop the target apps:</string>
     <string name="status_module_root_missing_body">Root access is not granted. Voice packs, system-wide AI toggles and one-tap app restarts require root access.</string>
 
     <string name="status_pcs_title">Official PCS Status</string>
@@ -168,6 +168,11 @@
     <string name="system_journal_language_summary">Enable writing suggestions, reflections and feedback in Pixel Journal for your phone\'s language.</string>
     <string name="system_safety_car_crash_title">Car Crash Detection</string>
     <string name="system_safety_car_crash_summary">Add your phone\'s language and mobile network or SIM country to Personal Safety car crash detection.</string>
+    <string name="system_health_body_temperature_title">Pixel Thermometer Body Temperature</string>
+    <string name="system_health_body_temperature_summary">Unlock Body Temperature measurement in Pixel Thermometer in every country.</string>
+    <string name="system_wifi_six_ghz_title">6 GHz Wi-Fi &amp; Hotspot</string>
+    <string name="system_wifi_six_ghz_summary">Override the Wi-Fi regulatory country code (default DE) to unlock 6 GHz Wi-Fi and 6 GHz Hotspot channels in unsupported countries.</string>
+    <string name="system_wifi_country_dialog_title">Select 6 GHz Wi-Fi Country</string>
 
     <string name="category_translation_debug_title">On-Device Translation &amp; Diagnostics</string>
     <string name="translation_model_title">ML Kit Translation Model</string>

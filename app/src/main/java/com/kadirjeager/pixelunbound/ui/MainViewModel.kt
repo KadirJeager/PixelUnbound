@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AGENT
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AIC
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AS
+import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_HEALTH
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_JOURNAL
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_PCS
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_PHONE
@@ -128,6 +129,7 @@ class MainViewModel(
             PACKAGE_NAME_WEATHER,
             PACKAGE_NAME_JOURNAL,
             PACKAGE_NAME_SAFETY,
+            PACKAGE_NAME_HEALTH,
             PACKAGE_NAME_RECORDER
         )
     }
@@ -606,6 +608,18 @@ class MainViewModel(
 
     fun onSafetyCarCrashChanged(enabled: Boolean) = updateRootProperty {
         propertiesRepository.setSafetyCarCrash(enabled)
+    }
+
+    fun onHealthBodyTemperatureChanged(enabled: Boolean) = updateRootProperty {
+        propertiesRepository.setHealthBodyTemperature(enabled)
+    }
+
+    fun onWifiSixGhzChanged(enabled: Boolean) = updateRootProperty {
+        propertiesRepository.setWifiSixGhz(enabled)
+    }
+
+    fun onWifiCountryCodeChanged(countryCode: String) = updateRootProperty {
+        propertiesRepository.setWifiCountryCode(countryCode)
     }
 
     // --- Translation model & debug logging ---

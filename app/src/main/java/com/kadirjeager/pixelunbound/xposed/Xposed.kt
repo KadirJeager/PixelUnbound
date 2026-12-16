@@ -4,6 +4,7 @@ import com.kadirjeager.pixelunbound.BuildConfig
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AGENT
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AIC
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AS
+import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_HEALTH
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_JOURNAL
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_PHONE
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_RECORDER
@@ -26,7 +27,7 @@ class Xposed : IXposedHookLoadPackage {
         val param = lpparam ?: return
 
         val hook: XposedHooks = when (param.packageName) {
-            "android" -> SystemAssociationHooks
+            "android" -> SystemServerHooks
             BuildConfig.APPLICATION_ID -> SelfHook
             PACKAGE_NAME_PHONE -> PhoneHooks
             PACKAGE_NAME_AS -> AsHooks
@@ -35,6 +36,7 @@ class Xposed : IXposedHookLoadPackage {
             PACKAGE_NAME_WEATHER -> WeatherSummaryHooks
             PACKAGE_NAME_JOURNAL -> JournalLanguageHooks
             PACKAGE_NAME_SAFETY -> CarCrashHooks
+            PACKAGE_NAME_HEALTH -> ThermometerHooks
             PACKAGE_NAME_RECORDER -> RecorderHooks
             PACKAGE_NAME_TTS -> TtsSodaHooks
             else -> return

@@ -37,6 +37,8 @@ Resmî [Public Compute Services (PCS)](https://github.com/KieronQuinn/PublicComp
 - **Pixel Hava Durumu Yapay Zekâ Özeti (`com.google.android.apps.weather`):** Cihaz içi yapay zekâ hava durumu özetini telefon dilinde gösterir.
 - **Pixel Günlük Yapay Zekâ (`com.google.android.apps.pixel.aurelius`):** Pixel Günlük'te yazma önerileri, yansımalar ve geri bildirimleri telefon dilinde açar.
 - **Trafik Kazası Algılama (`com.google.android.apps.safetyhub`):** Telefon dilini ve SIM/şebeke ülkesini Kişisel Güvenlik trafik kazası algılama listelerine ekler.
+- **Pixel Termometre Vücut Sıcaklığı (`com.google.android.apps.pixel.health`):** Çerçeve kancaları ve otomatik `BTSActivity` etkinleştirmesiyle vücut sıcaklığı ölçümünü tüm ülkelerde açar.
+- **6 GHz Wi-Fi ve Hotspot (`android`):** `system_server` içindeki `WifiCountryCode` ülke kodunu geçersiz kılar (varsayılan `DE`, uygulama içinden seçilebilir) ve root ile anında uygular; yeniden başlatma, SIM güncellemeleri ve Wi-Fi aç/kapa sonrası 6 GHz Wi-Fi ve Hotspot kanalları açık kalır.
 
 ---
 
@@ -64,7 +66,7 @@ Resmî [Public Compute Services (PCS)](https://github.com/KieronQuinn/PublicComp
 
 1. Resmî **Public Compute Services (PCS)** uygulamasını kurun ve manifest deposunu yapılandırın.
 2. **[Releases](../../releases)** sayfasından en güncel `PixelUnbound` APK dosyasını indirip kurun.
-3. **LSPosed / Vector** içinde **Pixel Unbound** modülünü etkinleştirin ve kapsama şu **9 hedefin** eklendiğini doğrulayın:
+3. **LSPosed / Vector** içinde **Pixel Unbound** modülünü etkinleştirin ve kapsama şu **10 hedefin** eklendiğini doğrulayın:
    - `android` (Sistem Çerçevesi)
    - `com.google.android.dialer`
    - `com.google.android.as`
@@ -73,6 +75,7 @@ Resmî [Public Compute Services (PCS)](https://github.com/KieronQuinn/PublicComp
    - `com.google.android.apps.weather`
    - `com.google.android.apps.pixel.aurelius`
    - `com.google.android.apps.safetyhub`
+   - `com.google.android.apps.pixel.health`
    - `com.google.android.tts`
    > **Önemli:** `com.google.android.apps.recorder` uygulamasını LSPosed/Vector kapsamına **eklemeyin** — Pixel Ses Kaydedici'deki `libpairipcore.so` Xposed enjeksiyonunda uygulamayı kapatır. Pixel Unbound, Kaydedici'yi dışarıdan root + `com.google.android.tts` ile yönetir.
 4. `android` sistem çerçevesi kancasının devreye girmesi için cihazı yeniden başlatın.

@@ -55,11 +55,11 @@ Pixel Unbound, PCS'nin yerine geçen bir çatal değil **tamamlayıcı modüldü
 
 ### Adım 3: LSPosed / Vector Kapsamını Ayarlayın
 
-**LSPosed** veya **Vector** uygulamasını açın, **Pixel Unbound** modülünü etkinleştirin ve aşağıdaki **9 hedefin tamamının** kapsamda işaretli olduğunu doğrulayın:
+**LSPosed** veya **Vector** uygulamasını açın, **Pixel Unbound** modülünü etkinleştirin ve aşağıdaki **10 hedefin tamamının** kapsamda işaretli olduğunu doğrulayın:
 
 | Hedef Paket | Görevi |
 |---|---|
-| `android` (Sistem Çerçevesi) | Bildirim Düzenleyici için yerleşik izin köprüsü (ayrı Magisk modülü gerektirmez) |
+| `android` (Sistem Çerçevesi) | Bildirim Düzenleyici izin köprüsü ve kalıcı 6 GHz Wi-Fi / Hotspot ülke kodu geçersiz kılması |
 | `com.google.android.dialer` | Call Screen, Hold for Me, Direct My Call, Take a Message, Dolandırıcılık Tespiti, Görüşme Notları, ekran yerelleştirme |
 | `com.google.android.as` | Bildirim Düzenleyici, Gemini Günlük Özet, Canlı Çeviri dil listeleri |
 | `com.google.android.aicore` | Görüşme Notları ve Pixel Ses Kaydedici yapay zekâ özet dili uyarlaması |
@@ -67,6 +67,7 @@ Pixel Unbound, PCS'nin yerine geçen bir çatal değil **tamamlayıcı modüldü
 | `com.google.android.apps.weather` | Pixel Hava Durumu cihaz içi yapay zekâ özeti |
 | `com.google.android.apps.pixel.aurelius` | Pixel Günlük yapay zekâ yazım araçları |
 | `com.google.android.apps.safetyhub` | Kişisel Güvenlik Trafik Kazası Algılama dil ve ülke desteği |
+| `com.google.android.apps.pixel.health` | Pixel Termometre Vücut Sıcaklığı (BTS) ülke kilidi açma |
 | `com.google.android.tts` | Pixel Ses Kaydedici için SODA dil paketi kancaları |
 
 > **ÖNEMLİ — Pixel Ses Kaydedici'yi kapsama EKLEMEYİN!**
@@ -204,6 +205,8 @@ Bu bölümde değişiklik yaptıktan sonra **Pixel Ses Kaydedici** (ve canlı d�
 - **Pixel Hava Durumu Yapay Zekâ Özeti:** Hava durumu uygulamasındaki cihaz içi yapay zekâ özetini telefon dilinde açar.
 - **Pixel Günlük Yapay Zekâ Özellikleri:** Yazım önerileri, geri bildirim ve değerlendirme özelliklerini telefon dilinde etkinleştirir.
 - **Trafik Kazası Algılama:** Kişisel Güvenlik trafik kazası algılama listelerine telefon dilini ve SIM/şebeke ülkesini ekler.
+- **Pixel Termometre Vücut Sıcaklığı:** Pixel Termometre (`com.google.android.apps.pixel.health`) uygulamasında vücut sıcaklığı ölçümünü tüm ülkelerde açar. Root üzerinden `thermometer.xml` ve `BTSActivity` bileşenini anında etkinleştirirken, `ThermometerHooks` uygulama güncellemeleri ve SIM değişikliklerinde özelliğin açık kalmasını sağlar.
+- **6 GHz Wi-Fi ve Hotspot:** Donanım yazılımının 6 GHz kanallarını kapattığı ülkelerde (`TR` gibi) 6 GHz Wi-Fi ve 6 GHz Hotspot kanallarını açmak için Wi-Fi sürücü ülke kodunu (varsayılan **`DE`**, uygulama içinden değiştirilebilir) geçersiz kılar. `cmd wifi force-country-code` ile anında uygulanır ve `android` (`system_server`) içindeki `WifiSixGhzHooks` kancasıyla yeniden başlatmalarda kalıcı olur.
 
 Bu bölümde ayar değiştirdikten sonra ilgili Google uygulamasını durdurmaya zorlayıp yeniden açın (**Bildirim Düzenleyici** için cihazı yeniden başlatın).
 
@@ -234,7 +237,7 @@ Bu bölümde ayar değiştirdikten sonra ilgili Google uygulamasını durdurmaya
 
 | Belirti | Olası Neden | Çözüm |
 |---|---|---|
-| **Xposed Altyapısı `Etkin değil` görünüyor** | Modül kapalı veya kapsam eksik | LSPosed/Vector içinde Pixel Unbound'u açın, **9 hedefin** tamamının seçili olduğunu doğrulayıp yeniden başlatın. |
+| **Xposed Altyapısı `Etkin değil` görünüyor** | Modül kapalı veya kapsam eksik | LSPosed/Vector içinde Pixel Unbound'u açın, **10 hedefin** tamamının seçili olduğunu doğrulayıp yeniden başlatın. |
 | **Root Erişimi `Eksik` görünüyor** | Süper kullanıcı izni verilmemiş | Magisk / KernelSU içinden Pixel Unbound'a root izni verip sağ üstten **Durumu yenile**'ye dokunun. |
 | **Pixel Ses Kaydedici açılırken çöküyor** | `com.google.android.apps.recorder` LSPosed/Vector kapsamına eklenmiş | `com.google.android.apps.recorder` paketini LSPosed/Vector kapsamından **derhal çıkarın** ve Kaydedici'yi yeniden açın. |
 | **`Manifest Deposu: Yapılandırılmamış`** veya **`0 / 5 senkronlu`** | Resmî PCS henüz yapılandırılmamış | **Resmî PCS'yi Aç** düğmesine dokunun, manifest deposunu ekleyin, PCS kapsamlarını açıp senkronize edin. |

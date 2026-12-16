@@ -14,6 +14,7 @@ import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepositor
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.AS_LIVE_TRANSLATE_LANGUAGE
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.AS_NOTIFICATION_ORGANIZER
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.DEBUG_PROPERTY_NAME
+import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.HEALTH_BODY_TEMPERATURE
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.JOURNAL_LANGUAGE
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.RECORDER_CLEAR_VOICE
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.RECORDER_SPEAKER_LABELS
@@ -21,7 +22,11 @@ import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepositor
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.RECORDER_TRANSCRIPTION
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.SAFETY_CAR_CRASH
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.WEATHER_SUMMARY_LANGUAGE
+import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.WIFI_COUNTRY_CODE
+import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository.Companion.WIFI_SIX_GHZ
+import com.kadirjeager.pixelunbound.utils.extensions.SystemProperties_get
 import com.kadirjeager.pixelunbound.utils.extensions.SystemProperties_getBoolean
+import com.kadirjeager.pixelunbound.wifi.WifiSixGhzCountry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.MainScope
@@ -45,6 +50,9 @@ interface PropertiesRepository {
     suspend fun setWeatherSummaryLanguage(enabled: Boolean)
     suspend fun setJournalLanguage(enabled: Boolean)
     suspend fun setSafetyCarCrash(enabled: Boolean)
+    suspend fun setHealthBodyTemperature(enabled: Boolean)
+    suspend fun setWifiSixGhz(enabled: Boolean)
+    suspend fun setWifiCountryCode(countryCode: String)
     suspend fun setRecorderTranscription(enabled: Boolean)
     suspend fun setRecorderSummarization(enabled: Boolean)
     suspend fun setRecorderSpeakerLabels(enabled: Boolean)
@@ -60,6 +68,9 @@ interface PropertiesRepository {
         val weatherSummaryLanguage: Boolean = false,
         val journalLanguage: Boolean = false,
         val safetyCarCrash: Boolean = false,
+        val healthBodyTemperature: Boolean = false,
+        val wifiSixGhz: Boolean = false,
+        val wifiCountryCode: String = WifiSixGhzCountry.DEFAULT_COUNTRY_CODE,
         val recorderTranscription: Boolean = false,
         val recorderSummarization: Boolean = false,
         val aicoreRecorderSummaryLanguage: Boolean = false,
@@ -111,6 +122,31 @@ class PropertiesRepositoryImpl(
     override suspend fun setSafetyCarCrash(enabled: Boolean) =
         updateBoolean(SAFETY_CAR_CRASH, enabled, PACKAGE_NAME_SAFETY)
 
+    override suspend fun setHealthBodyTemperature(enabled: Boolean) {
+        deviceConfigPropertiesRepository.setProperty(HEALTH_BODY_TEMPERATURE, enabled.toString())
+        deviceConfigPropertiesRepository.syncThermometerBts(enabled)
+        refreshBus.emit(System.currentTimeMillis())
+    }
+
+    override suspend fun setWifiSixGhz(enabled: Boolean) {
+        val countryCode = state.value.wifiCountryCode
+        deviceConfigPropertiesRepository.setProperty(WIFI_SIX_GHZ, enabled.toString())
+        if (enabled) {
+            deviceConfigPropertiesRepository.setProperty(WIFI_COUNTRY_CODE, countryCode)
+        }
+        deviceConfigPropertiesRepository.applyWifiCountryCode(enabled, countryCode)
+        refreshBus.emit(System.currentTimeMillis())
+    }
+
+    override suspend fun setWifiCountryCode(countryCode: String) {
+        val normalized = WifiSixGhzCountry.normalizeCountryCode(countryCode) ?: return
+        deviceConfigPropertiesRepository.setProperty(WIFI_COUNTRY_CODE, normalized)
+        if (state.value.wifiSixGhz) {
+            deviceConfigPropertiesRepository.applyWifiCountryCode(true, normalized)
+        }
+        refreshBus.emit(System.currentTimeMillis())
+    }
+
     override suspend fun setRecorderTranscription(enabled: Boolean) =
         updateBoolean(RECORDER_TRANSCRIPTION, enabled, PACKAGE_NAME_RECORDER)
 
@@ -146,6 +182,11 @@ class PropertiesRepositoryImpl(
             weatherSummaryLanguage = SystemProperties_getBoolean(WEATHER_SUMMARY_LANGUAGE, false),
             journalLanguage = SystemProperties_getBoolean(JOURNAL_LANGUAGE, false),
             safetyCarCrash = SystemProperties_getBoolean(SAFETY_CAR_CRASH, false),
+            healthBodyTemperature = SystemProperties_getBoolean(HEALTH_BODY_TEMPERATURE, false),
+            wifiSixGhz = SystemProperties_getBoolean(WIFI_SIX_GHZ, false),
+            wifiCountryCode = WifiSixGhzCountry.normalizeCountryCode(
+                SystemProperties_get(WIFI_COUNTRY_CODE)
+            ) ?: WifiSixGhzCountry.DEFAULT_COUNTRY_CODE,
             recorderTranscription = SystemProperties_getBoolean(RECORDER_TRANSCRIPTION, false),
             recorderSummarization = SystemProperties_getBoolean(RECORDER_SUMMARIZATION, false),
             aicoreRecorderSummaryLanguage = SystemProperties_getBoolean(AICORE_RECORDER_SUMMARY_LANGUAGE, false),

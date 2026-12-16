@@ -37,6 +37,8 @@ An independent Xposed/LSPosed module that works **alongside** official [Public C
 - **Pixel Weather AI Summary (`com.google.android.apps.weather`):** Shows on-device AI forecast summaries in your phone's language.
 - **Pixel Journal AI (`com.google.android.apps.pixel.aurelius`):** Enables writing suggestions, reflections, and feedback in your phone's language.
 - **Car Crash Detection (`com.google.android.apps.safetyhub`):** Adds your phone's language and SIM/network country to Personal Safety car crash detection.
+- **Pixel Thermometer Body Temperature (`com.google.android.apps.pixel.health`):** Unlocks Body Temperature Sensor (BTS) measurement in every country via framework hooks and automatic `BTSActivity` activation.
+- **6 GHz Wi-Fi & Hotspot (`android`):** Overrides `WifiCountryCode` inside `system_server` (default `DE`, configurable in-app) and applies immediately via root so 6 GHz Wi-Fi and 6 GHz Hotspot channels remain unlocked across reboots, SIM updates, and Wi-Fi toggles.
 
 ---
 
@@ -64,7 +66,7 @@ An independent Xposed/LSPosed module that works **alongside** official [Public C
 
 1. Install and configure official **Public Compute Services (PCS)**.
 2. Download the latest `PixelUnbound` APK from **[Releases](../../releases)** and install it.
-3. Open **LSPosed / Vector**, enable **Pixel Unbound**, and verify its scope includes these **9 targets**:
+3. Open **LSPosed / Vector**, enable **Pixel Unbound**, and verify its scope includes these **10 targets**:
    - `android` (System Framework)
    - `com.google.android.dialer`
    - `com.google.android.as`
@@ -73,6 +75,7 @@ An independent Xposed/LSPosed module that works **alongside** official [Public C
    - `com.google.android.apps.weather`
    - `com.google.android.apps.pixel.aurelius`
    - `com.google.android.apps.safetyhub`
+   - `com.google.android.apps.pixel.health`
    - `com.google.android.tts`
    > **Important:** Do **not** add `com.google.android.apps.recorder` to LSPosed/Vector scope — Pixel Recorder's `libpairipcore.so` crashes on Xposed injection. Pixel Unbound handles Recorder externally via root + `com.google.android.tts`.
 4. Reboot your device so the `android` framework hook takes effect.

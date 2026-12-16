@@ -94,6 +94,7 @@ import com.kadirjeager.pixelunbound.BuildConfig
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AGENT
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AIC
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_AS
+import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_HEALTH
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_JOURNAL
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_PCS
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_PHONE
@@ -124,6 +125,7 @@ private val SCOPE_PACKAGES = listOf(
     PACKAGE_NAME_WEATHER,
     PACKAGE_NAME_JOURNAL,
     PACKAGE_NAME_SAFETY,
+    PACKAGE_NAME_HEALTH,
     PACKAGE_NAME_TTS
 )
 
@@ -173,6 +175,9 @@ private data class MainScreenActions(
     val onWeatherSummaryLanguageChanged: (Boolean) -> Unit,
     val onJournalLanguageChanged: (Boolean) -> Unit,
     val onSafetyCarCrashChanged: (Boolean) -> Unit,
+    val onHealthBodyTemperatureChanged: (Boolean) -> Unit,
+    val onWifiSixGhzChanged: (Boolean) -> Unit,
+    val onWifiCountryCodeChanged: (String) -> Unit,
     val onDownloadTranslationModel: () -> Unit,
     val onDebugLoggingChanged: (Boolean) -> Unit
 )
@@ -257,6 +262,9 @@ fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
             onWeatherSummaryLanguageChanged = viewModel::onWeatherSummaryLanguageChanged,
             onJournalLanguageChanged = viewModel::onJournalLanguageChanged,
             onSafetyCarCrashChanged = viewModel::onSafetyCarCrashChanged,
+            onHealthBodyTemperatureChanged = viewModel::onHealthBodyTemperatureChanged,
+            onWifiSixGhzChanged = viewModel::onWifiSixGhzChanged,
+            onWifiCountryCodeChanged = viewModel::onWifiCountryCodeChanged,
             onDownloadTranslationModel = viewModel::onDownloadTranslationModelClicked,
             onDebugLoggingChanged = viewModel::onDebugLoggingChanged
         )
@@ -1142,6 +1150,7 @@ private fun SystemAppsCategorySection(
     val notInstalledLabel = stringResource(R.string.status_not_installed)
     fun missingBadge(pkg: String): String? =
         if (pkg !in state.installedPackages) notInstalledLabel else null
+    var showWifiCountryPicker by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(
@@ -1206,8 +1215,43 @@ private fun SystemAppsCategorySection(
                     missingBadge = missingBadge(PACKAGE_NAME_SAFETY),
                     onCheckedChange = actions.onSafetyCarCrashChanged
                 )
+                SectionDivider()
+                SettingsSwitchRow(
+                    title = stringResource(R.string.system_health_body_temperature_title),
+                    summary = stringResource(R.string.system_health_body_temperature_summary),
+                    checked = state.properties.healthBodyTemperature,
+                    missingBadge = missingBadge(PACKAGE_NAME_HEALTH),
+                    onCheckedChange = actions.onHealthBodyTemperatureChanged
+                )
+                SectionDivider()
+                SettingsSwitchRow(
+                    title = stringResource(R.string.system_wifi_six_ghz_title),
+                    summary = stringResource(R.string.system_wifi_six_ghz_summary),
+                    checked = state.properties.wifiSixGhz,
+                    onCheckedChange = actions.onWifiSixGhzChanged
+                )
+                if (state.properties.wifiSixGhz) {
+                    SectionDivider()
+                    SharpieCountryEditor(
+                        countryCode = state.properties.wifiCountryCode,
+                        onCountryCodeChanged = actions.onWifiCountryCodeChanged,
+                        onOpenPicker = { showWifiCountryPicker = true }
+                    )
+                }
             }
         }
+    }
+
+    if (showWifiCountryPicker) {
+        CountryPickerDialog(
+            title = stringResource(R.string.system_wifi_country_dialog_title),
+            selectedCode = state.properties.wifiCountryCode,
+            onSelect = { code ->
+                actions.onWifiCountryCodeChanged(code)
+                showWifiCountryPicker = false
+            },
+            onDismiss = { showWifiCountryPicker = false }
+        )
     }
 }
 
@@ -1746,7 +1790,8 @@ private fun <T> SelectionDialog(
 private fun CountryPickerDialog(
     selectedCode: String,
     onSelect: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    title: String = stringResource(R.string.phone_sharpie_country_dialog_title)
 ) {
     val displayLocale = LocalConfiguration.current.locales[0]
     val allCountries = remember(displayLocale) {
@@ -1772,7 +1817,7 @@ private fun CountryPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.phone_sharpie_country_dialog_title)) },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
