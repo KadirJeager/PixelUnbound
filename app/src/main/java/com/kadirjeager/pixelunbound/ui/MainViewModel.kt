@@ -18,6 +18,7 @@ import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_SAFETY
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_WEATHER
 import com.kadirjeager.pixelunbound.providers.XposedStateProvider
 import com.kadirjeager.pixelunbound.recorder.RecorderFlags
+import com.kadirjeager.pixelunbound.recorder.RecorderPhenotypeSyncWorker
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository
 import com.kadirjeager.pixelunbound.repositories.PcsPhoneFeature
 import com.kadirjeager.pixelunbound.repositories.PcsProxy
@@ -542,32 +543,38 @@ class MainViewModel(
 
     fun onRecorderTranscriptionChanged(enabled: Boolean) = updateRootProperty {
         propertiesRepository.setRecorderTranscription(enabled)
-        syncRecorderSnapshot()
+        syncRecorderSnapshot(currentRecorderConfig().copy(transcription = enabled))
     }
 
     fun onRecorderSummarizationChanged(enabled: Boolean) = updateRootProperty {
         propertiesRepository.setRecorderSummarization(enabled)
-        syncRecorderSnapshot()
+        syncRecorderSnapshot(currentRecorderConfig().copy(summarization = enabled))
     }
 
     fun onRecorderSpeakerLabelsChanged(enabled: Boolean) = updateRootProperty {
         propertiesRepository.setRecorderSpeakerLabels(enabled)
-        syncRecorderSnapshot()
+        syncRecorderSnapshot(currentRecorderConfig().copy(speakerLabels = enabled))
     }
 
     fun onRecorderClearVoiceChanged(enabled: Boolean) = updateRootProperty {
         propertiesRepository.setRecorderClearVoice(enabled)
-        syncRecorderSnapshot()
+        syncRecorderSnapshot(currentRecorderConfig().copy(clearVoice = enabled))
     }
 
-    private suspend fun syncRecorderSnapshot() {
+    private fun currentRecorderConfig(): RecorderFlags.FeatureConfig {
         val props = propertiesRepository.state.value
-        val config = RecorderFlags.FeatureConfig(
+        return RecorderFlags.FeatureConfig(
             transcription = props.recorderTranscription,
             summarization = props.recorderSummarization,
             speakerLabels = props.recorderSpeakerLabels,
             clearVoice = props.recorderClearVoice
         )
+    }
+
+    private suspend fun syncRecorderSnapshot(
+        config: RecorderFlags.FeatureConfig = currentRecorderConfig()
+    ) {
+        RecorderPhenotypeSyncWorker.syncSchedule(appContext, config)
         if (config.anyEnabled) {
             recorderPhenotypeRepository.syncSnapshot(config)
         }

@@ -1,6 +1,8 @@
 package com.kadirjeager.pixelunbound
 
 import android.app.Application
+import android.os.UserManager
+import com.kadirjeager.pixelunbound.recorder.RecorderPhenotypeSyncWorker
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepositoryImpl
 import com.kadirjeager.pixelunbound.repositories.HoldForMeVoiceRepository
@@ -47,6 +49,14 @@ class PixelUnboundApplication : Application() {
                 androidContext(this@PixelUnboundApplication)
                 modules(appModule())
             }
+        }
+        val isMainProcess = Application.getProcessName() == packageName
+        val isUserUnlocked = getSystemService(UserManager::class.java)?.isUserUnlocked == true
+        if (isMainProcess && isUserUnlocked) {
+            RecorderPhenotypeSyncWorker.syncSchedule(
+                this,
+                RecorderPhenotypeSyncWorker.readRecorderConfig()
+            )
         }
     }
 

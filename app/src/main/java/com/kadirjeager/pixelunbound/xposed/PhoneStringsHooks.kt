@@ -6,6 +6,7 @@ import android.content.res.TypedArray
 import android.text.Html
 import android.util.SparseArray
 import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_PHONE
+import com.kadirjeager.pixelunbound.phonestrings.ArscStringTable
 import com.kadirjeager.pixelunbound.phonestrings.PhoneStrings
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -24,15 +25,13 @@ internal object PhoneStringsHooks {
     private const val TAG = "PhoneHooks"
     private const val APP_PACKAGE_ID = 0x7f
     private const val CACHE_FILE_NAME = "pixelunbound_phone_strings_cache.txt"
-    private const val CACHE_VERSION = 1
+    private const val CACHE_VERSION = 2
 
     fun install(context: Context) {
         val locales = context.resources.configuration.locales
         val phoneLocale = if (!locales.isEmpty) locales.get(0) else Locale.getDefault()
         val strings = try {
-            PhoneStrings.forLocale(phoneLocale) { path ->
-                PhoneStringsHooks::class.java.classLoader?.getResourceAsStream("assets/$path")
-            }
+            PhoneStrings.forLocale(phoneLocale, ::openAsset)
         } catch (error: Exception) {
             log("Phone strings unreadable: $error")
             return
@@ -58,11 +57,14 @@ internal object PhoneStringsHooks {
                 log("Phone strings resolving ${strings.strings.size} IDs async for ${strings.locale.toLanguageTag()}")
                 Thread({
                     runCatching {
-                        val built = buildAndSave(context.resources, strings, cacheFile, cacheKey)
-                        if (built.size() > 0) {
-                            table.update(built)
+                        val built = buildAndSave(context, strings, cacheFile, cacheKey)
+                        if (built.table.size() > 0) {
+                            table.update(built.table)
                             hookTextLookups(table)
-                            log("Phone strings installed for ${strings.locale.toLanguageTag()} (${built.size()} resolved)")
+                            log(
+                                "Phone strings installed for ${strings.locale.toLanguageTag()} " +
+                                    "(${built.table.size()} resolved: ${built.byName} by name, ${built.byArsc} by arsc)"
+                            )
                         } else {
                             log("Phone strings: 0/${strings.strings.size} IDs resolved (resource names collapsed); skipped")
                         }
@@ -163,24 +165,75 @@ internal object PhoneStringsHooks {
         }.getOrNull()
     }
 
+    private class BuildResult(
+        val table: SparseArray<CharSequence>,
+        val byName: Int,
+        val byArsc: Int
+    )
+
+    private fun openAsset(path: String) =
+        PhoneStringsHooks::class.java.classLoader?.getResourceAsStream("assets/$path")
+
     private fun buildAndSave(
-        resources: Resources,
+        context: Context,
         strings: PhoneStrings,
         cacheFile: File?,
         cacheKey: String
-    ): SparseArray<CharSequence> {
-        val missing = ArrayList<String>()
+    ): BuildResult {
+        val resources = context.resources
+        var missing = ArrayList<String>()
         val array = SparseArray<CharSequence>(strings.strings.size)
+        val mappedIds = HashSet<Int>(strings.strings.size)
         val cacheLines = ArrayList<String>(strings.strings.size + 1).apply { add(cacheKey) }
         strings.strings.forEach { (name, value) ->
             val id = resources.getIdentifier(name, "string", PACKAGE_NAME_PHONE)
             if (id == 0) {
                 missing += name
-            } else {
+            } else if (mappedIds.add(id)) {
                 array.put(id, styled(value))
                 cacheLines.add("$id=$name")
             }
         }
+        val byName = array.size()
+        var byArsc = 0
+
+        if (missing.isNotEmpty()) {
+            val englishSource = runCatching { PhoneStrings.englishSource(::openAsset) }.getOrNull()
+            val sourceDir = context.applicationInfo?.sourceDir
+            val arscByValue = if (englishSource != null && !sourceDir.isNullOrEmpty()) {
+                ArscStringTable.fromApk(File(sourceDir), APP_PACKAGE_ID)
+            } else {
+                emptyMap()
+            }
+            if (englishSource != null && arscByValue.isNotEmpty()) {
+                val stillMissing = ArrayList<String>()
+                for (name in missing) {
+                    val englishValue = englishSource.strings[name]
+                    val candidates = englishValue?.let { arscByValue[it] }
+                    if (englishValue == null || candidates.isNullOrEmpty()) {
+                        stillMissing += name
+                        continue
+                    }
+                    val selected = ArscStringTable.selectCandidateIds(candidates, englishValue) { id ->
+                        runCatching { resources.getString(id) }.getOrNull()
+                    }
+                    if (selected.isEmpty()) {
+                        stillMissing += name
+                        continue
+                    }
+                    val translated = styled(strings.strings[name] ?: continue)
+                    for (id in selected) {
+                        if (mappedIds.add(id)) {
+                            array.put(id, translated)
+                            cacheLines.add("$id=$name")
+                            byArsc++
+                        }
+                    }
+                }
+                missing = stillMissing
+            }
+        }
+
         if (array.size() > 0 && missing.isNotEmpty()) {
             log("Phone has no string ${missing.joinToString()}; left out")
         }
@@ -195,7 +248,7 @@ internal object PhoneStringsHooks {
                 }
             }
         }
-        return array
+        return BuildResult(array, byName, byArsc)
     }
 
     private fun styled(value: String): CharSequence =

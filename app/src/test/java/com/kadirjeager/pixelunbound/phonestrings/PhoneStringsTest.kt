@@ -56,4 +56,18 @@ class PhoneStringsTest {
         assertNull(strings)
     }
 
+    @Test
+    fun `bundled English source covers all Turkish translation keys`() {
+        val turkish = PhoneStrings.forLocale(Locale.forLanguageTag("tr-TR"), ::openAsset)!!
+        val english = PhoneStrings.englishSource(::openAsset)!!
+        assertEquals("en", english.locale.language)
+        assertEquals(turkish.strings.keys, english.strings.keys)
+    }
+
+    @Test
+    fun `English locale is not treated as an override translation`() {
+        assertNull(PhoneStrings.forLocale(Locale.US, ::openAsset))
+        assertNull(PhoneStrings.forLocale(Locale.ENGLISH, ::openAsset))
+    }
+
 }

@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".PixelUnboundApplication"
@@ -46,6 +47,18 @@
             android:authorities="${applicationId}.translation"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
+
+        <!-- Re-syncs Pixel Recorder Phenotype snapshots across reboots, updates, and GMS commits -->
+        <receiver
+            android:name=".recorder.RecorderSyncReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.google.android.gms.phenotype.UPDATE" />
+            </intent-filter>
+        </receiver>
 
         <meta-data
             android:name="xposedmodule"
