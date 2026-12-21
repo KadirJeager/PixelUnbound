@@ -2,6 +2,7 @@ package com.kadirjeager.pixelunbound.ui.screens
 
 import android.content.Context
 import android.content.Intent
+import androidx.core.net.toUri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,6 +113,7 @@ import com.kadirjeager.pixelunbound.repositories.VoicePackRepository
 import com.kadirjeager.pixelunbound.ui.MainViewModel
 import com.kadirjeager.pixelunbound.ui.UiEvent
 import com.kadirjeager.pixelunbound.ui.UiState
+import com.kadirjeager.pixelunbound.update.AppUpdate
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
@@ -179,7 +181,9 @@ private data class MainScreenActions(
     val onWifiSixGhzChanged: (Boolean) -> Unit,
     val onWifiCountryCodeChanged: (String) -> Unit,
     val onDownloadTranslationModel: () -> Unit,
-    val onDebugLoggingChanged: (Boolean) -> Unit
+    val onDebugLoggingChanged: (Boolean) -> Unit,
+    val onCheckForUpdates: () -> Unit,
+    val onOpenUrl: (String) -> Unit
 )
 
 /**
@@ -211,6 +215,8 @@ fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
                 UiEvent.PhoneRestarted -> context.getString(R.string.snackbar_phone_restarted)
                 UiEvent.RootRequired -> context.getString(R.string.snackbar_root_required)
                 UiEvent.TranslationDownloadQueued -> context.getString(R.string.snackbar_translation_queued)
+                UiEvent.AppUpToDate -> context.getString(R.string.snackbar_up_to_date)
+                UiEvent.UpdateCheckFailed -> context.getString(R.string.snackbar_update_check_failed)
                 is UiEvent.ActionFailed -> context.getString(R.string.snackbar_action_failed, event.message)
             }
             snackbarHostState.showSnackbar(message)
@@ -266,7 +272,15 @@ fun MainScreen(viewModel: MainViewModel = koinViewModel()) {
             onWifiSixGhzChanged = viewModel::onWifiSixGhzChanged,
             onWifiCountryCodeChanged = viewModel::onWifiCountryCodeChanged,
             onDownloadTranslationModel = viewModel::onDownloadTranslationModelClicked,
-            onDebugLoggingChanged = viewModel::onDebugLoggingChanged
+            onDebugLoggingChanged = viewModel::onDebugLoggingChanged,
+            onCheckForUpdates = viewModel::onCheckForUpdatesClicked,
+            onOpenUrl = { url ->
+                if (!openExternalUrl(context, url)) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.snackbar_open_url_failed))
+                    }
+                }
+            }
         )
     }
 
@@ -339,6 +353,16 @@ private fun MainScreenContent(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            state.availableUpdate?.let { update ->
+                item(key = "app_update") {
+                    UpdateAvailableCard(
+                        update = update,
+                        onDownload = { actions.onOpenUrl(update.preferredDownloadUrl) },
+                        onOpenReleaseNotes = { actions.onOpenUrl(update.releaseUrl) }
+                    )
+                }
+            }
+
             item(key = "module_status") {
                 ModuleStatusCard(
                     xposedEnabled = state.xposedEnabled,
@@ -382,7 +406,102 @@ private fun MainScreenContent(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    TextButton(
+                        onClick = actions.onCheckForUpdates,
+                        enabled = !state.isCheckingUpdates
+                    ) {
+                        if (state.isCheckingUpdates) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(text = stringResource(R.string.action_check_updates))
+                    }
                     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateAvailableCard(
+    update: AppUpdate,
+    onDownload: () -> Unit,
+    onOpenReleaseNotes: () -> Unit
+) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Download,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.update_available_title, update.versionName),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(R.string.update_installed_subtitle, BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    )
+                }
+            }
+
+            if (update.releaseNotes.isNotBlank()) {
+                Text(
+                    text = update.releaseNotes,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 6,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(onClick = onDownload) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(text = stringResource(R.string.action_download_apk))
+                }
+                TextButton(onClick = onOpenReleaseNotes) {
+                    Text(
+                        text = stringResource(R.string.action_release_notes),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 }
             }
         }
@@ -1895,6 +2014,16 @@ private fun pcsFeatureLabelRes(feature: PcsPhoneFeature): Int = when (feature) {
 private fun launchOfficialPcs(context: Context): Boolean {
     val intent = context.packageManager.getLaunchIntentForPackage(PACKAGE_NAME_PCS) ?: return false
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    return runCatching {
+        context.startActivity(intent)
+        true
+    }.getOrDefault(false)
+}
+
+private fun openExternalUrl(context: Context, url: String): Boolean {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
     return runCatching {
         context.startActivity(intent)
         true

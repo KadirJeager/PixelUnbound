@@ -185,10 +185,21 @@
     <string name="debug_logging_title">Ayrıntılı Xposed Hata Ayıklama Günlüğü</string>
     <string name="debug_logging_summary">Google Telefon ve kancalanan tüm diğer uygulamalarda ayrıntılı günlük kaydını açar.</string>
     <string name="footer_version">Pixel Unbound %1$s</string>
+    <string name="action_check_updates">Güncellemeleri kontrol et</string>
+    <string name="update_available_title">Yeni sürüm hazır: v%1$s</string>
+    <string name="update_installed_subtitle">Yüklü sürüm: v%1$s</string>
+    <string name="action_download_apk">APK İndir</string>
+    <string name="action_release_notes">Sürüm notları</string>
+    <string name="update_notification_channel_name">Uygulama güncellemeleri</string>
+    <string name="update_notification_channel_desc">GitHub üzerinde yeni Pixel Unbound sürümü yayınlandığında bildirir.</string>
+    <string name="update_notification_body">Sürüm notlarını görmek ve yeni APK\'yı indirmek için dokunun.</string>
 
     <string name="snackbar_phone_restarted">Google Telefon yeniden başlatıldı</string>
     <string name="snackbar_root_required">Bu işlem için root erişimi gerekiyor</string>
     <string name="snackbar_translation_queued">Çeviri modeli indirme kuyruğuna eklendi</string>
     <string name="snackbar_pcs_launch_failed">Resmî PCS uygulaması açılamadı</string>
+    <string name="snackbar_up_to_date">Pixel Unbound güncel</string>
+    <string name="snackbar_update_check_failed">Güncelleme kontrol edilemedi</string>
+    <string name="snackbar_open_url_failed">Bağlantı açılamadı</string>
     <string name="snackbar_action_failed">İşlem başarısız: %1$s</string>
 </resources>

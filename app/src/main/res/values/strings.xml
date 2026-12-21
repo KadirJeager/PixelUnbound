@@ -185,10 +185,21 @@
     <string name="debug_logging_title">Verbose Xposed Debug Logging</string>
     <string name="debug_logging_summary">Log detailed hook diagnostics across Google Phone and all other hooked apps.</string>
     <string name="footer_version">Pixel Unbound %1$s</string>
+    <string name="action_check_updates">Check for updates</string>
+    <string name="update_available_title">Update available: v%1$s</string>
+    <string name="update_installed_subtitle">Installed: v%1$s</string>
+    <string name="action_download_apk">Download APK</string>
+    <string name="action_release_notes">Release notes</string>
+    <string name="update_notification_channel_name">App updates</string>
+    <string name="update_notification_channel_desc">Notifies when a new Pixel Unbound release is available on GitHub.</string>
+    <string name="update_notification_body">Tap to view release notes and download the new APK.</string>
 
     <string name="snackbar_phone_restarted">Google Phone restarted</string>
     <string name="snackbar_root_required">Root access is required for this action</string>
     <string name="snackbar_translation_queued">Translation model download queued</string>
     <string name="snackbar_pcs_launch_failed">Unable to open Official PCS</string>
+    <string name="snackbar_up_to_date">Pixel Unbound is up to date</string>
+    <string name="snackbar_update_check_failed">Unable to check for updates</string>
+    <string name="snackbar_open_url_failed">Unable to open link</string>
     <string name="snackbar_action_failed">Action failed: %1$s</string>
 </resources>

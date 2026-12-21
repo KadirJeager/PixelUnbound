@@ -3,6 +3,8 @@ package com.kadirjeager.pixelunbound
 import android.app.Application
 import android.os.UserManager
 import com.kadirjeager.pixelunbound.recorder.RecorderPhenotypeSyncWorker
+import com.kadirjeager.pixelunbound.repositories.AppUpdateRepository
+import com.kadirjeager.pixelunbound.repositories.AppUpdateRepositoryImpl
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepositoryImpl
 import com.kadirjeager.pixelunbound.repositories.HoldForMeVoiceRepository
@@ -18,6 +20,7 @@ import com.kadirjeager.pixelunbound.repositories.SettingsRepositoryImpl
 import com.kadirjeager.pixelunbound.repositories.VoicePackRepository
 import com.kadirjeager.pixelunbound.repositories.VoicePackRepositoryImpl
 import com.kadirjeager.pixelunbound.ui.MainViewModel
+import com.kadirjeager.pixelunbound.update.AppUpdateWorker
 import com.kadirjeager.pixelunbound.voicepack.VoicePack
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
@@ -57,6 +60,7 @@ class PixelUnboundApplication : Application() {
                 this,
                 RecorderPhenotypeSyncWorker.readRecorderConfig()
             )
+            AppUpdateWorker.schedulePeriodic(this)
         }
     }
 
@@ -66,6 +70,7 @@ class PixelUnboundApplication : Application() {
         single<PropertiesRepository> { PropertiesRepositoryImpl(get()) }
         single<PcsStatusRepository> { PcsStatusRepositoryImpl(androidContext(), get(), get()) }
         single<RecorderPhenotypeRepository> { RecorderPhenotypeRepositoryImpl(androidContext(), get(), get()) }
+        single<AppUpdateRepository> { AppUpdateRepositoryImpl() }
         single<SettingsRepository> { SettingsRepositoryImpl(androidContext()) }
         single<VoicePackRepository>(named(QUALIFIER_CALL_SCREEN)) {
             VoicePackRepositoryImpl(androidContext(), VoicePack.CALL_SCREEN)
@@ -83,6 +88,7 @@ class PixelUnboundApplication : Application() {
                 propertiesRepository = get(),
                 deviceConfigPropertiesRepository = get(),
                 recorderPhenotypeRepository = get(),
+                appUpdateRepository = get(),
                 settingsRepository = get(),
                 callScreenPackRepository = get(named(QUALIFIER_CALL_SCREEN)),
                 takeAMessagePackRepository = get(named(QUALIFIER_TAKE_A_MESSAGE)),

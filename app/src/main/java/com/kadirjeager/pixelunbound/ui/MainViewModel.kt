@@ -19,6 +19,7 @@ import com.kadirjeager.pixelunbound.PixelUnboundPackages.PACKAGE_NAME_WEATHER
 import com.kadirjeager.pixelunbound.providers.XposedStateProvider
 import com.kadirjeager.pixelunbound.recorder.RecorderFlags
 import com.kadirjeager.pixelunbound.recorder.RecorderPhenotypeSyncWorker
+import com.kadirjeager.pixelunbound.repositories.AppUpdateRepository
 import com.kadirjeager.pixelunbound.repositories.DeviceConfigPropertiesRepository
 import com.kadirjeager.pixelunbound.repositories.PcsPhoneFeature
 import com.kadirjeager.pixelunbound.repositories.PcsProxy
@@ -32,6 +33,7 @@ import com.kadirjeager.pixelunbound.repositories.SettingsRepository.SharpieCount
 import com.kadirjeager.pixelunbound.repositories.VoicePackRepository
 import com.kadirjeager.pixelunbound.translation.PhoneLanguageTranslator
 import com.kadirjeager.pixelunbound.translation.TranslationModelWorker
+import com.kadirjeager.pixelunbound.update.AppUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -91,7 +93,9 @@ data class UiState(
     val translationTargetLanguage: String? = null,
     val translationModelReady: Boolean = false,
     val translationDownloading: Boolean = false,
-    val installedPackages: Set<String> = emptySet()
+    val installedPackages: Set<String> = emptySet(),
+    val availableUpdate: AppUpdate? = null,
+    val isCheckingUpdates: Boolean = false
 )
 
 /**
@@ -101,6 +105,8 @@ sealed interface UiEvent {
     data object PhoneRestarted : UiEvent
     data object RootRequired : UiEvent
     data object TranslationDownloadQueued : UiEvent
+    data object AppUpToDate : UiEvent
+    data object UpdateCheckFailed : UiEvent
     data class ActionFailed(val message: String) : UiEvent
 }
 
@@ -114,6 +120,7 @@ class MainViewModel(
     private val propertiesRepository: PropertiesRepository,
     private val deviceConfigPropertiesRepository: DeviceConfigPropertiesRepository,
     private val recorderPhenotypeRepository: RecorderPhenotypeRepository,
+    private val appUpdateRepository: AppUpdateRepository,
     private val settingsRepository: SettingsRepository,
     private val callScreenPackRepository: VoicePackRepository,
     private val takeAMessagePackRepository: VoicePackRepository,
@@ -184,7 +191,9 @@ class MainViewModel(
     private data class ActionFlags(
         val translationDownloading: Boolean,
         val phoneRestartPending: Boolean,
-        val isRestartingPhone: Boolean
+        val isRestartingPhone: Boolean,
+        val availableUpdate: AppUpdate?,
+        val isCheckingUpdates: Boolean
     )
 
     private val appContext = context.applicationContext
@@ -193,11 +202,13 @@ class MainViewModel(
     private val translationDownloadingFlow = MutableStateFlow(false)
     private val phoneRestartPendingFlow = MutableStateFlow(false)
     private val isRestartingPhoneFlow = MutableStateFlow(false)
+    private val isCheckingUpdatesFlow = MutableStateFlow(false)
 
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     private var refreshJob: Job? = null
+    private var updateCheckJob: Job? = null
 
     private val phoneSettingsFlow: Flow<PhoneSettingsUiState> = combine(
         combine(
@@ -264,6 +275,8 @@ class MainViewModel(
         translationDownloadingFlow,
         phoneRestartPendingFlow,
         isRestartingPhoneFlow,
+        appUpdateRepository.availableUpdate,
+        isCheckingUpdatesFlow,
         ::ActionFlags
     )
 
@@ -289,7 +302,9 @@ class MainViewModel(
             translationTargetLanguage = diagnostics.translationTargetLanguage,
             translationModelReady = diagnostics.translationModelReady,
             translationDownloading = flags.translationDownloading,
-            installedPackages = diagnostics.installedPackages
+            installedPackages = diagnostics.installedPackages,
+            availableUpdate = flags.availableUpdate,
+            isCheckingUpdates = flags.isCheckingUpdates
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
 
@@ -346,6 +361,38 @@ class MainViewModel(
             }
 
             diagnosticsFlow.value = snapshot
+        }
+        checkForUpdatesQuietly()
+    }
+
+    /**
+     * Checks GitHub Releases in the background without blocking local diagnostics or emitting
+     * error snackbars when offline.
+     */
+    private fun checkForUpdatesQuietly() {
+        if (updateCheckJob?.isActive == true) return
+        updateCheckJob = viewModelScope.launch {
+            appUpdateRepository.checkForUpdates(force = false)
+        }
+    }
+
+    /**
+     * Manually checks GitHub Releases for a newer version and reports the outcome via [events].
+     */
+    fun onCheckForUpdatesClicked() {
+        if (isCheckingUpdatesFlow.value) return
+        updateCheckJob?.cancel()
+        updateCheckJob = viewModelScope.launch {
+            isCheckingUpdatesFlow.value = true
+            try {
+                when (appUpdateRepository.checkForUpdates(force = true)) {
+                    is AppUpdateRepository.CheckResult.UpdateAvailable -> Unit
+                    AppUpdateRepository.CheckResult.UpToDate -> _events.emit(UiEvent.AppUpToDate)
+                    is AppUpdateRepository.CheckResult.Failed -> _events.emit(UiEvent.UpdateCheckFailed)
+                }
+            } finally {
+                isCheckingUpdatesFlow.value = false
+            }
         }
     }
 
